@@ -53,38 +53,43 @@
     let voy = P_.active(); if (!voy) return;
     const r = compute(voy); let v = r.voy, changed = r.changed;
     r.events.forEach(e => {
-      if (e.k === 'porto') { const name = voy.ports[e.i]; v = addLog(v, 'porto', `Chegamos ao ${name} (${e.pct}%). O barco ganhou: ${PARTS[e.i + 1]}.`, { pct: e.pct }); if (P_.on()) P.toast(`⚓ Terra à vista: ${name}! O barco ganhou ${PARTS[e.i + 1]}.`); }
-      if (e.k === 'ilha') { v = addLog(v, 'ilha', `Chegamos à ${voy.dest}! Viagem completa.`, { pct: 100 }); if (P_.on()) P.toast(`🏝️ ${voy.dest}! Chegamos, ${P_.capt()}!`); }
+      if (e.k === 'porto') { const name = voy.ports[e.i]; v = addLog(v, 'porto', P_.say('porto', { porto: name, pct: e.pct, peca: PARTS[e.i + 1], seed: voy.seed + e.i }), { pct: e.pct }); P_.queue({ voyId: voy.id, k: 'porto', pct: e.pct, i: e.i }); }
+      if (e.k === 'ilha') { v = addLog(v, 'ilha', P_.say('ilha', { dest: voy.dest, seed: voy.seed }), { pct: 100 }); P_.queue({ voyId: voy.id, k: 'ilha', pct: 100, i: 4 }); }
       if (e.k === 'carga') {
         const last = (v.log || [])[v.log.length - 1];
-        if (last && last.k === 'carga' && P.iso(last.at) === P.today()) { const n = (last.n || 0) + e.n; v = { ...v, log: v.log.slice(0, -1).concat([{ ...last, at: now(), n, text: `Carga nova a bordo: +${n}. A ilha ficou um pouco mais longe.` }]) }; }
-        else v = addLog(v, 'carga', `Carga nova a bordo: +${e.n}. A ilha ficou um pouco mais longe.`, { n: e.n });
+        if (last && last.k === 'carga' && P.iso(last.at) === P.today()) { const n = (last.n || 0) + e.n; v = { ...v, log: v.log.slice(0, -1).concat([{ ...last, at: now(), n, text: P_.say('carga', { n, seed: voy.seed + n }) }]) }; }
+        else v = addLog(v, 'carga', P_.say('carga', { n: e.n, seed: voy.seed + e.n }), { n: e.n });
       }
     });
     // clima: só registra quando muda
     const wx = P_.weather();
     if ((voy.wx ?? 0) !== wx.level) {
       v = { ...v, wx: wx.level }; changed = true;
-      v = wx.level > (voy.wx ?? 0) ? addLog(v, 'tempestade', `${wx.label}: ${causeTxt(wx, false).join(', ')}.`, { level: wx.level }) : wx.level === 0 ? addLog(v, 'calmaria', 'O mar acalmou. Céu limpo de novo.') : v;
+      v = wx.level > (voy.wx ?? 0) ? addLog(v, 'tempestade', P_.say(wx.level === 2 ? 'tempestade' : 'ventania', { causas: causeTxt(wx, false).join(', '), seed: now() }), { level: wx.level }) : wx.level === 0 ? addLog(v, 'calmaria', P_.say('calmaria', { seed: now() })) : v;
     }
     if (changed) S.put('viagem', v);
+    setTimeout(() => P_.flush?.(), 400);
   };
   S.on(P.debounce(info => { if (!info?.col || info.col !== 'viagem') P_.tick(); }, 700));
 
   /* ---------------- desenhos ---------------- */
   const PARTS = ['o casco', 'o mastro', 'a vela', 'o leme e a cabine', 'a bandeira', 'o acabamento final'];
   // o barco, montado até a etapa "stage" (0 = só o casco … 5 = completo). Proa para a direita.
-  P_.shipSVG = (stage = 0, { color = '#14424b', sail = '#fbeee3', flag = '#ee6a45' } = {}) => `
+  P_.shipSVG = (stage = 0, { color = '#14424b', sail = '#fbeee3', flag = '#ee6a45', pop = 0 } = {}) => {
+    const g = (k, html) => (stage >= k ? `<g class="pt pt-${k} ${pop === k ? 'pop' : ''}">${html}</g>` : '');
+    return `
     <g class="ship s${stage}">
-      ${stage >= 3 ? `<path d="M-33 -1 L-40 10 L-35 11 Z" fill="#0c2c33"/><rect x="-24" y="-17" width="18" height="15" rx="3" fill="#f3e3c8" stroke="#0c2c33" stroke-width="1.5"/><rect x="-19" y="-13" width="5" height="5" rx="1" fill="#7fb6d8"/>` : ''}
-      ${stage >= 1 ? '<rect x="1" y="-62" width="3.5" height="62" rx="1.5" fill="#0c2c33"/>' : ''}
-      ${stage >= 2 ? `<path d="M6 -58 C 30 -44, 32 -22, 8 -8 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2"/><path d="M-1 -54 L-1 -10 L-22 -10 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2" opacity=".95"/>${stage >= 5 ? '<path d="M14 -36 l3 -6 l3 6 l-6 -3.6 h6 z" fill="#f2c230"/>' : ''}` : ''}
-      ${stage >= 4 ? `<path d="M4 -62 L26 -57 L4 -51 Z" fill="${flag}"/>` : ''}
+      ${g(3, '<path d="M-33 -1 L-40 10 L-35 11 Z" fill="#0c2c33"/><rect x="-24" y="-17" width="18" height="15" rx="3" fill="#f3e3c8" stroke="#0c2c33" stroke-width="1.5"/><rect x="-19" y="-13" width="5" height="5" rx="1" fill="#7fb6d8"/>')}
+      ${g(1, '<rect x="1" y="-62" width="3.5" height="62" rx="1.5" fill="#0c2c33"/>')}
+      ${g(2, `<path d="M6 -58 C 30 -44, 32 -22, 8 -8 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2"/><path d="M-1 -54 L-1 -10 L-22 -10 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2" opacity=".95"/>`)}
+      ${g(4, `<path d="M4 -62 L26 -57 L4 -51 Z" fill="${flag}"/>`)}
       <path d="M-36 -2 L40 -2 Q36 14 22 16 L-26 16 Q-34 12 -36 -2 Z" fill="${color}" stroke="#0c2c33" stroke-width="1.5"/>
       <path d="M-34 4 L38 4" stroke="#0c2c33" stroke-width="1" opacity=".5"/>
-      ${stage >= 5 ? '<circle cx="-14" cy="8" r="2.4" fill="#ffe27a"/><circle cx="0" cy="8" r="2.4" fill="#ffe27a"/><circle cx="14" cy="8" r="2.4" fill="#ffe27a"/>' : ''}
+      ${g(5, '<path d="M14 -36 l3 -6 l3 6 l-6 -3.6 h6 z" fill="#f2c230"/><circle cx="-14" cy="8" r="2.4" fill="#ffe27a"/><circle cx="0" cy="8" r="2.4" fill="#ffe27a"/><circle cx="14" cy="8" r="2.4" fill="#ffe27a"/>')}
       ${stage === 0 ? '<path d="M-8 -2 L-22 -14 M10 -2 L22 -14" stroke="#0c2c33" stroke-width="2.5" stroke-linecap="round"/>' : ''}
     </g>`;
+  };
+  P_.PARTS = ['o casco', 'o mastro', 'a vela', 'o leme e a cabine', 'a bandeira', 'o acabamento final'];
 
   const W = 1000, H = 240;
   const pt = t => [60 + t * 820, 112 + 38 * Math.sin(t * Math.PI * 2.1 + 0.5)];
@@ -156,7 +161,7 @@
         ${ended || landed ? '' : top}
         <div class="voy-map-wrap">${P_.mapSVG(voy, p, wx)}</div>
         ${routeList}
-        <p class="voy-links calm small">${p.done} de ${p.total} cargas entregues · <button class="link" type="button" data-act="voyPlan">ajustar a viagem</button> · <button class="link" type="button" data-act="voyHow">como o navio anda</button></p>
+        <p class="voy-links calm small">${p.done} de ${p.total} cargas entregues · <button class="link" type="button" data-act="voyPlan">ajustar a viagem</button> · <button class="link" type="button" data-act="voyHow">como o navio anda</button> · <button class="link" type="button" data-act="voyDiary">diário desta viagem</button> · <a class="link" href="#estaleiro">Estaleiro</a></p>
       </div>
     </section>`;
     const wxIco = ['☀️', '🌬️', '⛈️'][wx.level];
@@ -228,11 +233,11 @@
           } else {
             v = { id: 'v' + now().toString(36), n: P_.all().length + 1, seed, start: today, startTs: now(), end, mode: st.mode, dest: st.dest.trim(), ports: nm.ports, plan, status: 'ativa', credit: {}, reopen: {}, reached: [], best: 0, stage: 0, wx: P_.weather().level, log: [] };
             v.pre = V.units(data(v), v, today).filter(u => u.done).map(u => u.key);   // já estava feito antes de zarpar
-            v = addLog(v, 'zarpou', `Zarpamos rumo à ${v.dest}. Chegada prevista: ${dBR(end)}.`);
+            v = addLog(v, 'zarpou', P_.say('zarpou', { dest: v.dest, data: dBR(end), seed: v.seed }));
           }
           const r = compute(v); v = { ...r.voy, lastTotal: r.p.total };
           S.put('viagem', v);
-          api.close(); P.toast(cur ? 'Viagem ajustada.' : `⛵ Zarpamos, ${P_.capt()}! Rumo à ${v.dest}.`);
+          api.close(); P.toast(cur ? 'Viagem ajustada.' : `⛵ Soltem as amarras! Rumo à ${v.dest}, ${P_.capt()}.`);
           if (location.hash !== '#painel') P.go('painel');
         };
       } });
@@ -255,17 +260,16 @@
     const v = P_.active(); if (!v) return;
     const r = compute(v);
     let done = { ...r.voy, status: 'encerrada', endedAt: now(), finalPct: Math.floor(r.p.shipPct), finalStage: r.voy.stage, finalDone: r.p.done, finalTotal: r.p.total };
-    done = addLog(done, 'fim', r.p.shipPct >= 100 ? `Atracamos na ${v.dest}. Viagem completa!` : `Viagem encerrada em ${Math.floor(r.p.shipPct)}%. O navio vai para o Estaleiro.`);
+    done = addLog(done, 'fim', P_.say('fim', { pct: Math.floor(r.p.shipPct), dest: v.dest, seed: v.seed }));
     S.put('viagem', done);
-    P.toast(r.p.shipPct >= 100 ? '🏝️ Viagem completa! O navio foi para o Estaleiro.' : '⚓ Viagem encerrada. O navio foi para o Estaleiro.');
-    setTimeout(P_.plan, 400);
+    if (P_.endSheet) P_.endSheet(done.id); else setTimeout(P_.plan, 400);
   };
   P_.extend = n => { const v = P_.active(); if (!v) return; const end = P.addDays(v.end < P.today() ? P.today() : v.end, n); S.put('viagem', addLog({ ...v, end }, 'ajuste', `Viagem esticada até ${dBR(end)}.`)); P.toast(`Mais ${n} dias de viagem.`); };
 
   // navio ancorado: guarda quando o app foi aberto pela última vez (neste aparelho)
   P_.boot = () => {
     const today = P.today(), last = P.ls.get('prisma2:lastOpen', null);
-    if (last && last < today) { const gap = V.dayDiff(last, today) - 1; const v = P_.active(); if (gap >= 2 && v && P_.on()) { P.ls.set('prisma2:anchored', { days: gap, date: today }); S.put('viagem', addLog(v, 'ancorado', `O navio ficou ancorado ${gap} dias. Seguimos viagem.`)); } }
+    if (last && last < today) { const gap = V.dayDiff(last, today) - 1; const v = P_.active(); if (gap >= 2 && v && P_.on()) { P.ls.set('prisma2:anchored', { days: gap, date: today }); S.put('viagem', addLog(v, 'ancorado', P_.say('ancorado', { n: gap, seed: gap }))); } }
     P.ls.set('prisma2:lastOpen', today);
     setTimeout(P_.tick, 1200);
   };

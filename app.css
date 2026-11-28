@@ -2269,3 +2269,54 @@ button.ev:hover span:last-child { text-decoration: underline; }
   [data-theme="zarpa"] .page-head.hello { padding-bottom: 80px; }
 }
 @media (max-width: 700px) { [data-theme="zarpa"] .page-head.hello .head-scene path[stroke] { display: none; } }
+
+/* ============================================================
+   v51 — Modo viagem, entrega 2: chegadas, fim, Estaleiro, diário
+============================================================ */
+.voy-sc { display: block; width: 100%; height: auto; stroke: none; }
+.voy-sc path[stroke] { stroke-linecap: round; }
+.arrive-sh { display: grid; gap: 14px; text-align: center; }
+.arrive-scene { border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 66, 75, .18); }
+.arrive-msg { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--text); }
+.arrive-part { justify-self: center; display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 99px; background: #fde3cf; color: #8a3a1f; font-size: 14.5px; }
+.arrive-part span { color: #ee6a45; }
+.arrive-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; text-align: left; }
+.arrive-stats > div { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+.arrive-stats b { font-size: 16px; line-height: 1.25; } .arrive-stats span { font-size: 12.5px; color: var(--muted); }
+.arrive-btn { font-size: 16px; padding: 13px 22px; background: #c24d27 !important; border-color: #c24d27 !important; color: #fff !important; }
+.arrive-sh .form-actions { justify-content: center; }
+/* a peça nova "cai" no lugar */
+@media (prefers-reduced-motion: no-preference) {
+  .ship .pt.pop { animation: part-pop .9s .35s cubic-bezier(.2, 1.6, .4, 1) both; transform-box: fill-box; transform-origin: center bottom; }
+  .arrive-scene .ship { animation: ship-bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes part-pop { from { opacity: 0; transform: translateY(-26px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes ship-bob { 50% { transform: translateY(-3px) rotate(-1.5deg); } }
+
+/* Estaleiro */
+.ship-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.ship-card { display: grid; text-align: left; border: 0; padding: 0; border-radius: 22px; overflow: hidden; background: var(--surface); color: var(--text); box-shadow: 0 10px 28px rgba(120, 70, 30, .08); transition: transform .15s; }
+.ship-card:active { transform: scale(.985); }
+.ship-card.active { box-shadow: 0 0 0 2.5px #ee6a45, 0 10px 28px rgba(120, 70, 30, .1); }
+.ship-info { display: grid; gap: 3px; padding: 12px 16px 16px; }
+.ship-n { font-size: 12.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; } .ship-n b { color: #b9472a; }
+.ship-dest { font: 800 18px/1.25 'Nunito', var(--f-display); }
+.ship-state { font-size: 14px; font-weight: 600; color: var(--accent); }
+.ship-dates { font-size: 12.5px; color: var(--muted); }
+.ship-info .voy-bar { height: 7px; margin-top: 6px; max-width: none; }
+.w-yard { --wc: #14424b; }
+/* diário */
+.diary { display: grid; gap: 14px; }
+.diary .voy-map-wrap { border-radius: 18px; overflow: hidden; }
+.diary-tl li { background: var(--surface-2) !important; box-shadow: none !important; }
+.diary-tl li.k-porto, .diary-tl li.k-ilha { background: #fdeadb !important; }
+.diary-tl li.k-tempestade { background: #e6ecee !important; }
+@media (max-width: 700px) {
+  [data-theme="zarpa"] body[data-route="estaleiro"] { --top-bg: #14424b; --top-bg-2: #1d5b63; }
+  [data-theme="zarpa"] body[data-route="estaleiro"] .mobile-top { background: var(--top-bg) !important; border-bottom: 0; }
+  [data-theme="zarpa"] body[data-route="estaleiro"] .mobile-top .icon-btn { background: rgba(255, 255, 255, .14) !important; color: #fff; }
+  [data-theme="zarpa"] body[data-route="estaleiro"] .page-head.world-head { margin-bottom: 14px; padding-bottom: 46px; }
+  .ship-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ship-info { padding: 10px 12px 12px; } .ship-dest { font-size: 15px; } .ship-state { font-size: 12.5px; } .ship-n { font-size: 11px; }
+  .arrive-msg { font-size: 15.5px; }
+}

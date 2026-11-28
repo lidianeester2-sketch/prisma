@@ -45,6 +45,7 @@
     list: sv('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="m9 13 2 2 4-4"/>'),
     pulse: sv('<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>'),
     chev: sv('<path d="m9 5.5 6.5 6.5L9 18.5"/>'),
+    anchor: sv('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10h8M5 14a7 7 0 0 0 14 0"/><path d="m5 14-1.5 1.5M19 14l1.5 1.5"/>'),
     helm: sv('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>')
   };
 
@@ -311,6 +312,7 @@
       const hidden = on.filter(w => !P.tabWorlds().includes(w));
       const link = (to, ic, l, k = 'geral') => `<button type="button" class="row as-btn more-row" data-act="go" data-to="${to}"><span class="more-ic t-${k}" aria-hidden="true">${ic}</span><span class="row-main as-text"><span class="row-title">${l}</span></span><span aria-hidden="true">›</span></button>`;
       return `<div class="list">${hidden.map(w => link(w === 'fin' ? 'fin' : w, w === 'fin' ? '$' : P.WORLDS[w].icon, labelOf(w), kOf(w))).join('')}
+        ${P.voy?.on() ? link('estaleiro', '⚓', 'Estaleiro · sua frota') : ''}
         ${P.hasPrisma() ? link('agenda', '▦', 'Agenda completa') + link('areas', '▤', 'Todas as pastas') + link('notas', '✎', 'Todas as notas') : ''}
         ${link('ajustes', '⚙', 'Ajustes')}</div>`;
     },
@@ -328,6 +330,7 @@
     const isOn = r => (r === 'fin' ? route.startsWith('fin') : r === route);
     const side = P.$('#nav-main');
     if (side) side.innerHTML = `${P.hasPrisma() ? `<a href="#painel" data-nav="painel" class="${route === 'painel' ? 'on' : ''}" ${route === 'painel' ? 'aria-current="page"' : ''}>${navIc('painel')}<span class="nv-t">Painel geral${P.voy?.sub('painel') ? `<small>${P.voy.sub('painel')}</small>` : ''}</span></a>` : ''}
+      ${P.hasPrisma() && P.voy?.on() ? `<a href="#estaleiro" data-nav="estaleiro" class="${route === 'estaleiro' ? 'on' : ''}" ${route === 'estaleiro' ? 'aria-current="page"' : ''}><i class="nv-ic t-geral">${P.IC.anchor}</i><span class="nv-t">Estaleiro<small>sua frota de navios</small></span></a>` : ''}
       ${on.length ? `<div class="nav-lbl">${P.voy?.on() ? 'Alas do navio' : 'Seus mundos'}</div>` : ''}
       ${on.map(w => `<a href="#${w}" data-nav="${w}" class="${isOn(w) ? 'on' : ''}" ${isOn(w) && !route.startsWith('fin-') ? 'aria-current="page"' : ''}>${navIc(w)}<span class="nv-t">${labelOf(w)}${P.voy?.sub(w) ? `<small>${P.voy.sub(w)}</small>` : ''}</span></a>
         ${w === 'fin' && route.startsWith('fin') ? `<div class="nav-sub">${FIN_SUB.slice(1).map(([r, l]) => `<a href="#${r}" data-nav="${r}" class="${route === r ? 'on' : ''}" ${route === r ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>` : ''}`).join('')}`;

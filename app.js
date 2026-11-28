@@ -3,9 +3,9 @@
 ============================================================ */
 (function () {
   const S = P.store;
-  const ROUTES = { painel: 'Painel geral', estudos: 'Estudos', projetos: 'Projetos', leitura: 'Leitura', pessoal: 'Vida pessoal', hoje: 'Hoje', agenda: 'Agenda completa', areas: 'Todas as pastas', notas: 'Todas as notas', ajustes: 'Ajustes', fin: 'Financeiro+', 'fin-orcamento': 'Orçamento', 'fin-lanc': 'Lançamentos', 'fin-mais': 'Configurações de finanças', 'fin-relatorio': 'Relatório', 'fin-espelho': 'Espelho do mês', 'fin-dividas': 'Minhas Dívidas', 'fin-assistente': 'Assistente', boasvindas: 'Bem-vindo', entrar: 'Entrar', privacidade: 'Privacidade', termos: 'Termos de uso', 'excluir-conta': 'Excluir conta' };
+  const ROUTES = { painel: 'Painel geral', estaleiro: 'Estaleiro', estudos: 'Estudos', projetos: 'Projetos', leitura: 'Leitura', pessoal: 'Vida pessoal', hoje: 'Hoje', agenda: 'Agenda completa', areas: 'Todas as pastas', notas: 'Todas as notas', ajustes: 'Ajustes', fin: 'Financeiro+', 'fin-orcamento': 'Orçamento', 'fin-lanc': 'Lançamentos', 'fin-mais': 'Configurações de finanças', 'fin-relatorio': 'Relatório', 'fin-espelho': 'Espelho do mês', 'fin-dividas': 'Minhas Dívidas', 'fin-assistente': 'Assistente', boasvindas: 'Bem-vindo', entrar: 'Entrar', privacidade: 'Privacidade', termos: 'Termos de uso', 'excluir-conta': 'Excluir conta' };
   const LEGAL_ROUTES = ['privacidade', 'termos', 'excluir-conta'];   // abrem para qualquer pessoa, logada ou não
-  const PRISMA_ROUTES = ['painel', 'estudos', 'projetos', 'leitura', 'pessoal', 'hoje', 'agenda', 'areas', 'notas'];
+  const PRISMA_ROUTES = ['painel', 'estaleiro', 'estudos', 'projetos', 'leitura', 'pessoal', 'hoje', 'agenda', 'areas', 'notas'];
   const WORLD_AREA = { estudos: 'faculdade', projetos: 'projetos', leitura: 'leituras', pessoal: 'pessoal' };
   let route = 'hoje', spaceNow = 'prisma';
   // Ajustes fica no espaço em que a pessoa estava (assim quem usa só o Financeiro+ também chega nele)
