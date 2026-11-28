@@ -76,7 +76,7 @@ P.COLORS = ['#a78bfa', '#f472b6', '#fb923c', '#facc15', '#4ade80', '#2dd4bf', '#
 P.color = i => P.COLORS[((i ?? 0) % P.COLORS.length + P.COLORS.length) % P.COLORS.length];
 
 P.AREAS = {
-  faculdade: { label: 'Faculdade', one: 'matéria', icon: '◆', unitMain: 'aulas' },
+  faculdade: { label: 'Estudos', one: 'matéria', icon: '◆', unitMain: 'aulas' },
   projetos: { label: 'Projetos', one: 'projeto', icon: '▲', unitMain: 'etapas' },
   leituras: { label: 'Leituras', one: 'leitura', icon: '●', unitMain: 'páginas' },
   pessoal: { label: 'Vida pessoal', one: 'meta', icon: '★', unitMain: 'passos' }
@@ -89,7 +89,7 @@ P.STATUS = {
 };
 /* Foco escolhido na primeira tela: monta o app com o que a pessoa usa. */
 P.FOCUS = {
-  faculdade: { label: 'Faculdade', icon: '◆', desc: 'Matérias, aulas, provas e prazos' },
+  faculdade: { label: 'Estudos', icon: '◆', desc: 'Faculdade: matérias, aulas, provas e prazos' },
   financeiro: { label: 'Financeiro', icon: '$', desc: 'Quanto posso gastar, contas, cartão e relatórios' },
   projetos: { label: 'Projetos', icon: '▲', desc: 'Trabalhos e ideias com etapas e prazos' },
   leituras: { label: 'Leitura', icon: '●', desc: 'Livros, cursos e metas de páginas' },

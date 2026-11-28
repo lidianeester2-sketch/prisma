@@ -33,7 +33,7 @@
     return `<div class="pin-screen">
       <img src="icon-192.png" alt="" width="56" height="56">
       <h1>Financeiro+</h1>
-      <p class="lede">${first ? 'Crie um PIN de 4 dígitos para proteger esta parte do Prisma.' : 'Digite seu PIN.'}</p>
+      <p class="lede">${first ? 'Crie um PIN de 4 dígitos para proteger esta parte do Zarpa.' : 'Digite seu PIN.'}</p>
       <form class="pin-form" data-pin>
         <input id="fin-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" aria-label="PIN" required>
         ${first ? '<input id="fin-pin2" name="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="repita" aria-label="Repita o PIN" required>' : ''}
@@ -41,7 +41,7 @@
         <button class="btn primary" type="submit">${first ? 'Criar PIN' : 'Entrar'}</button>
       </form>
       ${first ? '<p class="hint">O PIN fica só neste aparelho.</p>' : '<button class="link" type="button" data-forgot>Esqueci o PIN</button>'}
-      <button class="link quiet-link" type="button" data-act="switchSpace">← Voltar ao Prisma</button>
+      <button class="link quiet-link" type="button" data-act="switchSpace">← Voltar ao Zarpa</button>
     </div>`;
   };
   const lockMount = root => {
@@ -134,6 +134,7 @@
       <button type="button" class="smart k-orange" data-act="go" data-to="fin-orcamento"><span class="sm-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><b>${F.money(s.committed)}</b><small>Contas até o salário</small></button>
     </div>
     <button type="button" class="mir-entry" data-act="finMirror"><span><b>Espelho do mês</b><small>Como o mês termina, limite do cartão e “e se eu comprar?”</small></span><span aria-hidden="true">›</span></button>
+    ${F.debtEntry ? F.debtEntry() : ''}
 
     <div class="cols">
       <section class="block main-col">

@@ -13,7 +13,7 @@
   async function registration() {
     if (P.PREVIEW || !('serviceWorker' in navigator)) return null;
     if (reg) return reg;
-    try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); reg = await navigator.serviceWorker.ready; } catch (e) { console.warn('Prisma: service worker não registrou.', e); }
+    try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); reg = await navigator.serviceWorker.ready; } catch (e) { console.warn('Zarpa: service worker não registrou.', e); }
     return reg;
   }
 
@@ -40,7 +40,7 @@
       const ok = await P.sync?.savePush?.(sub.toJSON());
       if (ok) P.ls.set('prisma2:pushSaved', true);
       return sub;
-    } catch (e) { console.warn('Prisma: push não cadastrado.', e); return null; }
+    } catch (e) { console.warn('Zarpa: push não cadastrado.', e); return null; }
   }
 
   /* ---------- verificação local ---------- */
@@ -66,7 +66,7 @@
       const aulas = P.classesOn(today).filter(c => !c.holiday).length;
       if (late || hoje || aulas) {
         const parts = [aulas && `${aulas} aula${aulas > 1 ? 's' : ''}`, hoje && `${hoje} prazo${hoje > 1 ? 's' : ''} hoje`, late && `${late} atrasad${late > 1 ? 'os' : 'o'}`].filter(Boolean);
-        send('resumo', 'Seu dia no Prisma', parts.join(' · ') + '. Vamos descobrir o que está pegando fogo.');
+        send('resumo', 'Seu dia no Zarpa', parts.join(' · ') + '. Vamos descobrir o que está pegando fogo.');
       }
     }
 
@@ -89,7 +89,7 @@
         const late = bills.filter(t => t.date < today);
         if (late.length) send('fin-vencidas', 'Financeiro+', late.length === 1 ? `${late[0].desc} está vencida. Marque como paga se já pagou.` : `${late.length} contas vencidas. Abra o Orçamento para ver.`);
         bills.forEach(t => { const d = P.daysUntil(t.date); if (d === 0) send(`fin:${t.id}:0`, 'Conta vence hoje', `${t.desc} vence hoje.`); else if (d === 1) send(`fin:${t.id}:1`, 'Conta vence amanhã', `${t.desc} vence amanhã.`); });
-      } catch (e) { console.warn('Prisma: aviso do financeiro falhou.', e); }
+      } catch (e) { console.warn('Zarpa: aviso do financeiro falhou.', e); }
     }
 
     // calendário acadêmico (provas e prazos) no dia anterior
@@ -110,10 +110,10 @@
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
       const help = (title, msg) => P.sheet({ title, kicker: 'Notificações', render: () => `<p class="ask-msg">${msg}</p><div class="form-actions"><button class="btn primary" type="button" data-ok>Entendi</button></div>`, mount: api => { api.body.querySelector('[data-ok]').onclick = () => api.close(); } });
-      const blockedTxt = isIOS ? 'No iPhone: Ajustes → Notificações → <b>Prisma</b> → Permitir Notificações. Depois volte aqui e toque em Ativar.'
-        : standalone ? 'No Android: segure o ícone do Prisma → <b>Informações do app</b> (ⓘ) → Notificações → ativar. Se não aparecer, vá em Configurações → Apps → <b>Chrome</b> → Notificações → ativar. Depois volte aqui e toque em Ativar.'
+      const blockedTxt = isIOS ? 'No iPhone: Ajustes → Notificações → <b>Zarpa</b> → Permitir Notificações. Depois volte aqui e toque em Ativar.'
+        : standalone ? 'No Android: segure o ícone do Zarpa → <b>Informações do app</b> (ⓘ) → Notificações → ativar. Se não aparecer, vá em Configurações → Apps → <b>Chrome</b> → Notificações → ativar. Depois volte aqui e toque em Ativar.'
         : 'Toque no <b>cadeado</b> ao lado do endereço → Permissões → Notificações → Permitir. Depois toque em Ativar de novo.';
-      if (!('Notification' in window)) return help('Este aparelho não deixa', isIOS && !standalone ? 'No iPhone, as notificações só funcionam com o Prisma instalado. Abra no <b>Safari</b>, toque em Compartilhar → <b>Adicionar à Tela de Início</b> e abra pelo ícone novo.' : 'Este navegador não tem notificações. Abra o Prisma no <b>Chrome</b> (Android) ou instale pelo <b>Safari</b> (iPhone).');
+      if (!('Notification' in window)) return help('Este aparelho não deixa', isIOS && !standalone ? 'No iPhone, as notificações só funcionam com o Zarpa instalado. Abra no <b>Safari</b>, toque em Compartilhar → <b>Adicionar à Tela de Início</b> e abra pelo ícone novo.' : 'Este navegador não tem notificações. Abra o Zarpa no <b>Chrome</b> (Android) ou instale pelo <b>Safari</b> (iPhone).');
       P.toast('Pedindo permissão…');
       let perm;
       try {
@@ -129,7 +129,7 @@
         const r = await Promise.race([registration(), new Promise(res => setTimeout(() => res(null), 8000))]);
         if (!r) { P.toast('Ativadas com o app aberto. Para receber com o app fechado, toque em "Atualizar o app" em Ajustes e ative de novo.'); return; }
         const sub = await subscribePush();
-        await show('Prisma', 'Notificações ativadas. Agora eu sei onde você mora.', 'prisma-on');
+        await show('Zarpa', 'Notificações ativadas. Agora eu sei onde você mora.', 'prisma-on');
         if (!sub) P.toast('Ativadas com o app aberto. O cadastro para o app fechado falhou: confira a internet e toque em Desativar e Ativar.');
         else if (!P.sync?.user()) P.toast('Ativadas. Entre na sua conta para receber também com o app fechado.');
       } catch (e) { P.toast('Ativadas, mas algo falhou no cadastro: ' + (e.message || e)); }
@@ -140,14 +140,14 @@
       P.toast('Notificações desativadas neste aparelho.');
       try { const r = await registration(); const sub = await r?.pushManager?.getSubscription(); if (sub) { await P.sync?.removePush?.(sub.toJSON()); await sub.unsubscribe(); } P.ls.del('prisma2:pushSaved'); } catch (e) {}
     },
-    test() { show('Prisma', 'Teste de notificação. Se você está lendo isso, funcionou.', 'prisma-test'); },
+    test() { show('Zarpa', 'Teste de notificação. Se você está lendo isso, funcionou.', 'prisma-test'); },
     // pede ao robô do Appwrite um aviso de verdade (o mesmo caminho de quando o app está fechado)
     async remoteTest() {
       await subscribePush();
       P.toast('Pedindo um aviso ao robô…');
       let r;
       try { r = await P.sync.execute(P.CONFIG?.roboFunction || 'prisma-robo', { teste: 1 }); }
-      catch (e) { r = { ok: false, erro: /not.?found|could not be found/i.test(e.message) ? 'Não achei a função do robô no Appwrite. Confira o ID dela em Functions → Prisma Robô.' : /unauthori|permission|missing scope/i.test(e.message) ? 'A função não deixa o app chamar. No Appwrite: Functions → Prisma Robô → aba Security → Execute access → adicione All users.' : e.message }; }
+      catch (e) { r = { ok: false, erro: /not.?found|could not be found/i.test(e.message) ? 'Não achei a função do robô no Appwrite. Confira o ID dela em Functions → Zarpa Robô.' : /unauthori|permission|missing scope/i.test(e.message) ? 'A função não deixa o app chamar. No Appwrite: Functions → Zarpa Robô → aba Security → Execute access → adicione All users.' : e.message }; }
       const ago = r.ultimaRodada ? Math.round((Date.now() - r.ultimaRodada) / 60000) : null;
       const clock = ago === null ? 'O despertador ainda não rodou nenhuma vez com a versão nova do robô. Confira o cron-job.org.'
         : ago <= 20 ? `O despertador está funcionando: rodou há ${ago} min.`

@@ -3,13 +3,14 @@
 ============================================================ */
 (function () {
   const S = P.store;
-  const ROUTES = { hoje: 'Hoje', agenda: 'Agenda', areas: 'Pastas', notas: 'Notas', ajustes: 'Ajustes', fin: 'Financeiro+', 'fin-orcamento': 'Orçamento', 'fin-lanc': 'Lançamentos', 'fin-mais': 'Configurações de finanças', 'fin-relatorio': 'Relatório', 'fin-espelho': 'Espelho do mês', 'fin-assistente': 'Assistente', boasvindas: 'Bem-vindo', entrar: 'Entrar', privacidade: 'Privacidade', termos: 'Termos de uso', 'excluir-conta': 'Excluir conta' };
+  const ROUTES = { painel: 'Painel geral', estudos: 'Estudos', projetos: 'Projetos', leitura: 'Leitura', pessoal: 'Vida pessoal', hoje: 'Hoje', agenda: 'Agenda completa', areas: 'Todas as pastas', notas: 'Todas as notas', ajustes: 'Ajustes', fin: 'Financeiro+', 'fin-orcamento': 'Orçamento', 'fin-lanc': 'Lançamentos', 'fin-mais': 'Configurações de finanças', 'fin-relatorio': 'Relatório', 'fin-espelho': 'Espelho do mês', 'fin-dividas': 'Minhas Dívidas', 'fin-assistente': 'Assistente', boasvindas: 'Bem-vindo', entrar: 'Entrar', privacidade: 'Privacidade', termos: 'Termos de uso', 'excluir-conta': 'Excluir conta' };
   const LEGAL_ROUTES = ['privacidade', 'termos', 'excluir-conta'];   // abrem para qualquer pessoa, logada ou não
-  const PRISMA_ROUTES = ['hoje', 'agenda', 'areas', 'notas'];
+  const PRISMA_ROUTES = ['painel', 'estudos', 'projetos', 'leitura', 'pessoal', 'hoje', 'agenda', 'areas', 'notas'];
+  const WORLD_AREA = { estudos: 'faculdade', projetos: 'projetos', leitura: 'leituras', pessoal: 'pessoal' };
   let route = 'hoje', spaceNow = 'prisma';
   // Ajustes fica no espaço em que a pessoa estava (assim quem usa só o Financeiro+ também chega nele)
   P.space = () => (route.startsWith('fin') ? 'fin' : route === 'ajustes' ? spaceNow : 'prisma');
-  P.home = () => (P.hasPrisma() ? 'hoje' : P.hasFin() ? 'fin' : 'ajustes');
+  P.home = () => (P.hasPrisma() ? 'painel' : P.hasFin() ? 'fin' : 'ajustes');
   P.applyFocus = () => {
     document.body.classList.toggle('no-fin', !P.hasFin());
     document.body.classList.toggle('no-prisma', !P.hasPrisma());
@@ -22,8 +23,8 @@
   P.applyTheme = () => {
     // temas antigos viram os novos (claro → Lavanda, grafite → Escuro, âmbar → Sol)
     const OLD = { claro: 'prisma', grafite: 'escuro', ambar: 'sol' };
-    const t = OLD[S.settings().theme] || S.settings().theme || 'prisma';
-    const resolved = t === 'auto' ? (mq.matches ? 'prisma' : 'escuro') : t;
+    const t = OLD[S.settings().theme] || S.settings().theme || 'zarpa';
+    const resolved = t === 'auto' ? (mq.matches ? 'zarpa' : 'escuro') : t;
     document.documentElement.setAttribute('data-theme', resolved);
     try { localStorage.setItem('prisma2:theme', resolved); } catch (e) {}
     // tamanho do texto (Ajustes → Aparência)
@@ -44,7 +45,7 @@
     const y = window.scrollY;
     try {
       if (typeof P.views[route] !== 'function') throw new Error(`A tela "${route}" não carregou. Provavelmente falta o arquivo ${route === 'ajustes' ? 'settings.js' : route.startsWith('fin') ? 'fin-views.js' : 'views.js'} no GitHub.`);
-      view.innerHTML = P.views[route]();
+      view.innerHTML = (route.startsWith('fin') && P.finSubnav ? P.finSubnav(route) : '') + P.views[route]();
       P.mounts?.[route]?.(view);
     } catch (err) {
       console.error(err);
@@ -58,6 +59,7 @@
   };
 
   P.go = to => {
+    if (to === 'hoje') to = 'painel';   // a antiga tela Hoje virou o Painel geral
     if (!ROUTES[to]) to = P.home();
     // primeira vez no app: fluxo de boas-vindas
     const legal = LEGAL_ROUTES.includes(to);
@@ -69,6 +71,7 @@
     // o app mostra só o que a pessoa escolheu usar
     if (to.startsWith('fin') && !P.hasFin()) to = P.home();
     if (PRISMA_ROUTES.includes(to) && !P.hasPrisma()) to = P.home();
+    if (WORLD_AREA[to] && !P.areasOn().includes(WORLD_AREA[to])) to = P.home();
     if (location.hash !== '#' + to) { location.hash = to; return; }
     document.body.classList.toggle('legal-page', legal);
     if (to.startsWith('fin')) spaceNow = 'fin'; else if (to !== 'ajustes') spaceNow = 'prisma';
@@ -81,11 +84,12 @@
     if (to.startsWith('fin')) P.ui.lastFin = to; else if (PRISMA_ROUTES.includes(to)) P.ui.lastPrisma = to;
     P.saveUI();
     [...P.openSheets].filter(sh => !sh.keep).forEach(sh => sh.close());
-    P.$$('[data-nav]').forEach(b => { const on = b.dataset.nav === to; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-    P.$('#mobile-title').textContent = !(P.hasFin() && P.hasPrisma()) ? (P.hasPrisma() ? 'Prisma' : 'Finanças') : 'Prisma';
+    P.renderNav?.(to);
+    P.$$('[data-nav]').forEach(b => { const on = b.dataset.nav === to || (b.dataset.nav === 'fin' && to.startsWith('fin')); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    P.$('#mobile-title').textContent = to.startsWith('fin') ? 'Financeiro' : ROUTES[to] && to !== 'painel' ? ROUTES[to] : 'Zarpa';
     P.$$('.space-switch [data-s]').forEach(b => { const on = b.dataset.s === P.space(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     P.$$('.areas-label').forEach(el => { el.textContent = P.areasShort(); });
-    document.title = to === 'hoje' ? 'Prisma' : to === 'fin' ? 'Financeiro+' : `${ROUTES[to]} · ${P.space() === 'fin' ? 'Financeiro+' : 'Prisma'}`;
+    document.title = to === 'painel' ? 'Zarpa' : to === 'fin' ? 'Financeiro+' : `${ROUTES[to]} · ${P.space() === 'fin' ? 'Financeiro+' : 'Zarpa'}`;
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eef0fa';
     P.render();
     window.scrollTo(0, 0);
@@ -138,14 +142,14 @@
       const want = el.dataset.s;
       if (want === P.space() && route !== 'ajustes') return;
       const lastFin = String(P.ui.lastFin || '').startsWith('fin') ? P.ui.lastFin : 'fin';
-      const lastPrisma = PRISMA_ROUTES.includes(P.ui.lastPrisma) ? P.ui.lastPrisma : 'hoje';
+      const lastPrisma = PRISMA_ROUTES.includes(P.ui.lastPrisma) ? P.ui.lastPrisma : 'painel';
       P.go(want === 'fin' ? lastFin : lastPrisma);
     },
-    goHome: () => P.go(P.space() === 'fin' ? 'fin' : P.home()),
+    goHome: () => P.go(P.home()),
     switchSpace: () => {
       if (!(P.hasFin() && P.hasPrisma())) return P.go(P.home());
       const lastFin = String(P.ui.lastFin || '').startsWith('fin') ? P.ui.lastFin : 'fin';
-      const lastPrisma = PRISMA_ROUTES.includes(P.ui.lastPrisma) ? P.ui.lastPrisma : 'hoje';
+      const lastPrisma = PRISMA_ROUTES.includes(P.ui.lastPrisma) ? P.ui.lastPrisma : 'painel';
       P.go(P.space() === 'fin' ? lastPrisma : lastFin);
     },
     openTask: el => P.openTask(el.dataset.id),
@@ -225,8 +229,8 @@
     if (P.openSheets.length || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); P.actions.capture({ dataset: {} }); }
-    const map = P.space() === 'fin' ? { '1': 'fin', '2': 'fin-orcamento', '3': 'fin-lanc', '4': 'fin-relatorio' } : { '1': 'hoje', '2': 'agenda', '3': 'areas', '4': 'notas' };
-    if (map[e.key]) P.go(map[e.key]);
+    const keys = (P.hasPrisma() ? ['painel'] : []).concat(P.worldsOn ? P.worldsOn() : []);
+    const k = parseInt(e.key, 10); if (k >= 1 && k <= keys.length) P.go(keys[k - 1]);
   });
 
   /* atualiza "em 20min", "agora" e a virada do dia */
@@ -235,25 +239,28 @@
     if (P.openSheets.length) return;
     const act = document.activeElement;
     if (act && /^(INPUT|TEXTAREA|SELECT)$/.test(act.tagName)) return;
-    if (route === 'hoje' || route === 'agenda' || route === 'fin' || P.today() !== lastDay) { lastDay = P.today(); P.render(); }
+    if (route === 'painel' || route === 'estudos' || route === 'agenda' || route === 'fin' || P.today() !== lastDay) { lastDay = P.today(); P.render(); }
   }, 60000);
 
   /* ---------- início ---------- */
   P.start = () => {
     S.load();
-    // quem já usava o Prisma antes do fluxo de boas-vindas não passa por ele de novo (e continua com tudo)
+    // nova identidade: Zarpa vira o tema de todo mundo uma vez (dá para voltar ao antigo em Ajustes → Aparência)
+    if (S.settings().brand !== 'zarpa') S.setSettings({ brand: 'zarpa', theme: 'zarpa' });
+    // quem já usava o Zarpa antes do fluxo de boas-vindas não passa por ele de novo (e continua com tudo)
     const st0 = S.settings();
     if (!st0.onboarded && (st0.name || ['items', 'tasks', 'notes', 'fin_lanc', 'fin_conta'].some(c => S.all(c).some(r => r.updatedAt)) || P.ls.get('prisma2:owner'))) S.setSettings({ onboarded: true, focus: st0.focus || Object.keys(P.FOCUS) });
     if (!P.ui.agendaSel || P.ui.agendaSel < P.addDays(P.today(), -60)) { P.ui.agendaSel = null; P.ui.agendaMonth = null; }
     P.applyTheme();
     const inv = location.hash.match(/^#convite=(.+)$/);
-    if (inv) { const ok = P.sync?.acceptInvite(decodeURIComponent(inv[1])); history.replaceState(null, '', location.pathname + '#ajustes'); if (ok) setTimeout(() => P.toast('Bem-vindo ao Prisma! Crie sua conta em Sincronização (e-mail e senha de 8+ letras).'), 600); }
+    if (inv) { const ok = P.sync?.acceptInvite(decodeURIComponent(inv[1])); history.replaceState(null, '', location.pathname + '#ajustes'); if (ok) setTimeout(() => P.toast('Bem-vindo ao Zarpa! Crie sua conta em Sincronização (e-mail e senha de 8+ letras).'), 600); }
     P.go(location.hash.slice(1) || P.home());
     P.newPasswordFromLink?.();
     P.renderSyncBadge();
     P.push?.registration().then(() => P.push.check());
     // depois que a sincronização conecta, confirma o cadastro deste aparelho no robô
     P.sync?.init().then(() => { P.renderSyncBadge(); if (P.sync.needsLogin() || route === 'entrar') P.go(route === 'entrar' ? P.home() : route); if (S.settings().notify.enabled) P.push?.resubscribe(); });
+    P.voy?.boot();
     P.tour?.maybe();
   };
 })();

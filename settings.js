@@ -6,7 +6,8 @@
   P.mounts = P.mounts || {};
 
   const THEMES = [
-    ['prisma', 'Lavanda', 'Claro, com lilás (padrão)'],
+    ['zarpa', 'Zarpa', 'Areia, mar e pôr do sol (padrão)'],
+    ['prisma', 'Lavanda', 'Claro, com lilás'],
     ['menta', 'Menta', 'Claro, com verde'],
     ['malva', 'Malva', 'Tons rosados e terrosos'],
     ['sol', 'Sol', 'Ameixa, coral e amarelo'],
@@ -22,7 +23,7 @@
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     return `
-    <header class="page-head"><h1>Ajustes</h1><p class="lede">Deixe o Prisma com a sua cara e conecte seus aparelhos.</p></header>
+    <header class="page-head"><h1>Ajustes</h1><p class="lede">Deixe o Zarpa com a sua cara e conecte seus aparelhos.</p></header>
     <div class="settings">
 
       <section class="block set">
@@ -46,7 +47,7 @@
             <div class="form-actions split"><button class="btn ghost small" type="button" data-act="signOut">Sair</button><span class="grow"></span><button class="btn primary small" type="button" data-act="syncNow">Sincronizar agora</button></div>
           </div>
           <div class="data-actions">
-            <button type="button" class="data-btn" data-act="invite"><strong>Convidar alguém</strong><small>Gera um link para outra pessoa usar o Prisma com a conta dela. Cada conta só vê os próprios dados.</small></button>
+            <button type="button" class="data-btn" data-act="invite"><strong>Convidar alguém</strong><small>Gera um link para outra pessoa usar o Zarpa com a conta dela. Cada conta só vê os próprios dados.</small></button>
             <button type="button" class="data-btn danger" data-act="deleteAccount"><strong>Excluir minha conta</strong><small>Apaga a conta e todos os seus dados da nuvem. Não dá para desfazer.</small></button>
           </div>`}
       </section>
@@ -58,7 +59,7 @@
 
       <section class="block set">
         <h2>Seu foco</h2>
-        <p class="hint">O Prisma mostra só o que você marcar. Dá para mudar quando quiser; nada é apagado.</p>
+        <p class="hint">O Zarpa mostra só o que você marcar. Dá para mudar quando quiser; nada é apagado.</p>
         <div class="ob-focus compact">${Object.entries(P.FOCUS).map(([k, f]) => `<button type="button" class="ob-opt ${P.focus().includes(k) ? 'on' : ''}" data-act="toggleFocus" data-k="${k}" aria-pressed="${P.focus().includes(k)}"><span class="ob-ico f-${k}" aria-hidden="true">${f.icon}</span><span><b>${f.label}</b><small>${f.desc}</small></span><span class="ob-check" aria-hidden="true">✓</span></button>`).join('')}</div>
       </section>
 
@@ -73,7 +74,7 @@
       <section class="block set">
         <h2>Você</h2>
         <form class="form" data-form="profile">
-          <label class="field"><span class="field-label">Como o Prisma te chama</span><input id="set-name" name="name" value="${esc(st.name)}" placeholder="Seu nome"></label>
+          <label class="field"><span class="field-label">Como o Zarpa te chama</span><input id="set-name" name="name" value="${esc(st.name)}" placeholder="Seu nome"></label>
           ${P.focus().includes('faculdade') ? `<label class="field"><span class="field-label">Fim do semestre</span><input id="set-sem" type="date" name="semesterEnd" value="${st.semesterEnd || ''}"></label>` : ''}
           <div class="form-actions"><button class="btn primary small" type="submit">Salvar</button></div>
         </form>
@@ -100,11 +101,22 @@
         <button class="btn ghost small" type="button" data-act="tour">Ver o tutorial</button>
       </section>
 
+      ${P.hasPrisma() && P.voy ? (() => { const vc = { on: true, title: null, ...(st.voyage || {}) }; const av = P.voy.active(); return `<section class="block set">
+        <h2>Modo viagem ⛵</h2>
+        <p class="hint">Seus objetivos viram uma viagem: cada coisa feita leva o navio até a ilha, e cada porto monta uma peça do barco.</p>
+        <div class="field-label" id="vy-on">Modo viagem</div>
+        <div class="chips" role="group" aria-labelledby="vy-on">${[['1', 'Ligado'], ['0', 'Desligado']].map(([k, l]) => `<button type="button" class="chip ${(vc.on !== false ? '1' : '0') === k ? 'on' : ''}" aria-pressed="${(vc.on !== false ? '1' : '0') === k}" data-act="voyOn" data-v="${k}">${l}</button>`).join('')}</div>
+        <div class="field-label" id="vy-t">Como o navio te chama</div>
+        <div class="chips" role="group" aria-labelledby="vy-t">${[['capita', 'Capitã'], ['capitao', 'Capitão']].map(([k, l]) => `<button type="button" class="chip ${(vc.title || 'capita') === k ? 'on' : ''}" aria-pressed="${(vc.title || 'capita') === k}" data-act="voyTitle" data-v="${k}">${l}</button>`).join('')}</div>
+        <p class="hint">${vc.on === false ? 'Desligado: o Painel geral volta ao visual simples. A viagem continua sendo registrada escondida; nada se perde.' : av ? `Viagem ${av.n} rumo à ${P.esc(av.dest)}, até ${P.fmtDate(av.end)}.` : 'Nenhuma viagem em andamento.'}</p>
+        <div class="form-actions" style="justify-content:flex-start"><button class="btn ghost small" type="button" data-act="voyPlan">${av ? 'Ajustar a viagem' : 'Planejar a viagem'}</button><button class="btn ghost small" type="button" data-act="voyHow">Como funciona</button></div>
+      </section>`; })() : ''}
+
 
 
       <section class="block set">
         <h2>Notificações</h2>
-        ${notifState === 'unsupported' ? `<div class="notice">${isIOS && !standalone ? 'No iPhone, as notificações só funcionam com o Prisma instalado: toque em Compartilhar → “Adicionar à Tela de Início” e abra por lá.' : 'Este navegador não suporta notificações.'}</div>` : `
+        ${notifState === 'unsupported' ? `<div class="notice">${isIOS && !standalone ? 'No iPhone, as notificações só funcionam com o Zarpa instalado: toque em Compartilhar → “Adicionar à Tela de Início” e abra por lá.' : 'Este navegador não suporta notificações.'}</div>` : `
         <div class="sync-box"><div><span class="status-dot ${notifState === 'granted' && n.enabled ? 'ok' : notifState === 'denied' ? 'error' : 'idle'}"></span>
           <strong>${notifState === 'granted' && n.enabled ? 'Ativadas neste aparelho' : notifState === 'denied' ? 'Bloqueadas no navegador' : 'Desativadas'}</strong>
           <small>${notifState === 'denied' ? 'Libere nas configurações do site (cadeado na barra de endereço).' : P.push?.label() || ''}</small></div>
@@ -140,7 +152,7 @@
         </div>
       </section>
 
-      <p class="credits">Prisma · versão 43 · Desenvolvido por Lidiane Ester Pereira Florêncio<br><a href="#privacidade">Privacidade</a> · <a href="#termos">Termos de uso</a><br><button class="link" type="button" data-act="repair">Atualizar o app (baixa a versão mais nova; seus dados ficam)</button></p>
+      <p class="credits">Zarpa · versão 48 · Desenvolvido por Lidiane Ester Pereira Florêncio<br><a href="#privacidade">Privacidade</a> · <a href="#termos">Termos de uso</a><br><button class="link" type="button" data-act="repair">Atualizar o app (baixa a versão mais nova; seus dados ficam)</button></p>
     </div>`;
   };
 
@@ -194,8 +206,8 @@
     syncNow: () => P.sync.now(true),
     signOut: () => P.sheet({
       title: 'Sair da conta', kicker: P.sync.state().user?.email || '',
-      render: () => P.sync.state().builtIn ? `<p class="lede">Antes de sair, o Prisma guarda na sua conta o que ainda não subiu. Depois, os dados saem deste aparelho e voltam quando você entrar de novo.</p>
-        <div class="form-actions"><button class="btn primary" type="button" data-out="wipe">Sair</button></div>` : `<p class="lede">Antes de sair, o Prisma manda para a nuvem o que ainda não subiu.</p>
+      render: () => P.sync.state().builtIn ? `<p class="lede">Antes de sair, o Zarpa guarda na sua conta o que ainda não subiu. Depois, os dados saem deste aparelho e voltam quando você entrar de novo.</p>
+        <div class="form-actions"><button class="btn primary" type="button" data-out="wipe">Sair</button></div>` : `<p class="lede">Antes de sair, o Zarpa manda para a nuvem o que ainda não subiu.</p>
         <div class="data-actions">
           <button type="button" class="data-btn" data-out="keep"><strong>Sair e manter os dados aqui</strong><small>Para quando o aparelho é só seu.</small></button>
           <button type="button" class="data-btn" data-out="wipe"><strong>Sair e apagar deste aparelho</strong><small>Para aparelho emprestado ou de outra pessoa. Tudo continua guardado na sua conta; é só entrar de novo.</small></button>
@@ -225,7 +237,7 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       P.toast('Backup baixado.');
     },
-    wipe: async () => { if (await P.ask('Apagar matérias, projetos, leituras, tarefas, notas, hábitos e todas as datas do calendário? Some do computador e do celular. Nome, tema e notificações continuam como estão.', 'Apagar tudo')) { S.wipe(); P.toast('Tudo apagado. Prisma zerado. ✦'); } },
+    wipe: async () => { if (await P.ask('Apagar matérias, projetos, leituras, tarefas, notas, hábitos e todas as datas do calendário? Some do computador e do celular. Nome, tema e notificações continuam como estão.', 'Apagar tudo')) { S.wipe(); P.toast('Tudo apagado. Zarpa zerado. ✦'); } },
     manageEvents: () => manageEvents(),
     importOld: () => importOldSheet()
   });

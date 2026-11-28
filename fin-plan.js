@@ -15,7 +15,7 @@
     inp.type = 'file'; inp.accept = '.json,application/json';
     inp.onchange = async () => {
       const file = inp.files[0]; if (!file) return;
-      try { F.importPlan(JSON.parse(await file.text())); }
+      try { const data = JSON.parse(await file.text()); if (data?.tipo === 'prisma-dividas') F.importDebts(data); else F.importPlan(data); }
       catch (e) { P.toast('Não consegui ler esse arquivo. Ele precisa ser o .json do planejamento.'); }
     };
     inp.click();
@@ -23,7 +23,7 @@
 
   // Monta o "antes de gravar": lista de ações + conferência dos totais
   function build(plan) {
-    if (!plan || plan.tipo !== 'prisma-financeiro-plano') throw new Error('Esse arquivo não é um planejamento do Prisma.');
+    if (!plan || plan.tipo !== 'prisma-financeiro-plano') throw new Error('Esse arquivo não é um planejamento do Zarpa.');
     F.ensureSeeds();
     const cur = F.profile();
     // o arquivo pode trazer a regra do salário (ex.: 5º dia útil): o ciclo já é calculado com ela

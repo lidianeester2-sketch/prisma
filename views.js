@@ -67,6 +67,7 @@
       <span class="when">${P.relDay(e.date)}</span>
     </div>`;
 
+  P.areaOf = t => t.area || (t.itemId && S.get('items', t.itemId)?.area) || null;
   const bar = pct => `<div class="bar"><div style="width:${pct ?? 0}%"></div></div>`;
 
   const empty = (title, text, act = '', label = '') => `<div class="empty"><strong>${title}</strong><span>${text}</span>${act ? `<button class="btn ghost small" type="button" ${act}>${label}</button>` : ''}</div>`;
@@ -91,7 +92,7 @@
   const scoreLine = s => {
     if (s === null) return 'Nada com prazo nesta semana. Suspeito, mas aceito.';
     if (s >= 90) return 'Caos praticamente extinto. Pode se gabar.';
-    if (s >= 70) return 'Semana sob controle. O Prisma está orgulhoso, mas não vai admitir.';
+    if (s >= 70) return 'Semana sob controle. O Zarpa está orgulhoso, mas não vai admitir.';
     if (s >= 45) return 'Metade do caos já virou plano. A outra metade está te olhando.';
     if (s >= 20) return 'O caos está ganhando por pontos. Ainda dá pra virar.';
     return 'O caos está confortável demais. Hora de incomodá-lo.';
@@ -99,11 +100,11 @@
 
   /* ---------- frases ---------- */
   const PHRASES = {
-    any: ['Você abriu o Prisma. Isso já conta como planejamento.', 'Mais um dia fingindo que temos controle da situação.', 'Tudo sob controle. Exceto aquilo que claramente não está.',
+    any: ['Você abriu o Zarpa. Isso já conta como planejamento.', 'Mais um dia fingindo que temos controle da situação.', 'Tudo sob controle. Exceto aquilo que claramente não está.',
       'Hoje você tem duas opções: fazer ou continuar pensando em fazer.', 'O caos pode até existir. Mas aqui ele tem calendário.', 'Não precisa dominar o mundo hoje. Só a próxima tarefa.',
       'Faça direito. Depois você reclama.', 'Você pediu uma vida organizada. Agora aguenta.', 'Seu semestre mandou lembranças. E alguns prazos.', 'A faculdade não vai se formar sozinha.',
       'Você não está atrasada. Está trabalhando com uma margem estratégica questionável.', 'O plano perfeito continua sendo inferior ao plano que você realmente executa.',
-      'Não é procrastinação se você estiver organizando a procrastinação.', 'Tudo bem. O Prisma está aqui. Pode parar de fingir que lembra de tudo.', 'Você trouxe os problemas. Eu trouxe os cards.',
+      'Não é procrastinação se você estiver organizando a procrastinação.', 'Tudo bem. O Zarpa está aqui. Pode parar de fingir que lembra de tudo.', 'Você trouxe os problemas. Eu trouxe os cards.',
       'Hora de pensar o que o Naruto faria...', 'Taylor Swift ficaria orgulhosa!', 'Vamos descobrir o que está pegando fogo hoje.',
       'Projeto pessoal também tem prazo. Só que a chefe é você.', 'Dez páginas hoje ainda são dez páginas a mais que ontem.',
       'Aquele livro na fila não vai se ler sozinho.', 'Ideia boa anotada vale mais que ideia genial esquecida.'],
@@ -304,8 +305,8 @@
   /* ============================================================
      AGENDA
   ============================================================ */
-  P.views.agenda = () => {
-    const today = P.today();
+  P.views.agenda = (opts = {}) => {
+    const today = P.today(), A0 = opts.area || null, acad = !A0 || A0 === 'faculdade';
     const sel = P.ui.agendaSel || today;
     const month = P.ui.agendaMonth || sel.slice(0, 7);
     const [y, m] = month.split('-').map(Number);
@@ -313,16 +314,17 @@
     const lead = (first.getDay() + 6) % 7; // semana começa na segunda
     const daysIn = new Date(y, m, 0).getDate();
     const f = P.ui.agendaFilter;
-    const tasks = S.all('tasks');
-    const events = S.all('events');
+    const tasks = S.all('tasks').filter(t => !A0 || P.areaOf(t) === A0);
+    const events = acad ? S.all('events') : [];
     const show = cat => f === 'all' || f === cat;
+    const short = s => (s.length > 22 ? s.slice(0, 21) + '…' : s);
 
     const marks = iso => {
       const out = [];
-      if (show('tarefas')) tasks.filter(t => t.due === iso && t.kind !== 'prova').forEach(t => out.push(t.done ? 'done' : 'task'));
-      if (show('provas')) { tasks.filter(t => t.due === iso && t.kind === 'prova').forEach(() => out.push('prova')); events.filter(e => e.date === iso && e.cat === 'prova').forEach(() => out.push('prova')); }
-      if (show('academico')) events.filter(e => e.date === iso && (e.cat === 'prazo' || e.cat === 'evento')).forEach(e => out.push(e.cat));
-      if (show('feriados')) events.filter(e => e.date === iso && e.cat === 'feriado').forEach(() => out.push('feriado'));
+      if (show('provas')) { tasks.filter(t => t.due === iso && t.kind === 'prova').forEach(t => out.push({ k: t.done ? 'done' : 'prova', l: 'Prova · ' + t.title })); events.filter(e => e.date === iso && e.cat === 'prova').forEach(e => out.push({ k: 'prova', l: e.title })); }
+      if (show('tarefas')) tasks.filter(t => t.due === iso && t.kind !== 'prova').forEach(t => out.push({ k: t.done ? 'done' : 'task', l: t.title }));
+      if (show('academico')) events.filter(e => e.date === iso && (e.cat === 'prazo' || e.cat === 'evento')).forEach(e => out.push({ k: e.cat, l: e.title }));
+      if (show('feriados')) events.filter(e => e.date === iso && e.cat === 'feriado').forEach(e => out.push({ k: 'feriado', l: e.title }));
       return out;
     };
 
@@ -332,16 +334,17 @@
     for (let d = 1; d <= daysIn; d++) {
       const iso = `${month}-${String(d).padStart(2, '0')}`;
       const mk = marks(iso);
-      const hasClass = P.classesOn(iso).some(c => !c.holiday);
-      cells += `<button type="button" class="cal-cell ${iso === today ? 'today' : ''} ${iso === sel ? 'sel' : ''} ${iso < today ? 'past' : ''}" data-act="agendaSel" data-d="${iso}" aria-label="${d} de ${P.MONTHS[m - 1]}${mk.length ? ', ' + mk.length + ' itens' : ''}">
+      const hasClass = acad && P.classesOn(iso).some(c => !c.holiday);
+      cells += `<button type="button" class="cal-cell ${iso === today ? 'today' : ''} ${iso === sel ? 'sel' : ''} ${iso < today ? 'past' : ''}" data-act="agendaSel" data-d="${iso}" aria-label="${d} de ${P.MONTHS[m - 1]}${mk.length ? ': ' + esc(mk.map(x => x.l).join('; ')) : ''}">
         <span class="cal-num">${d}</span>${hasClass ? '<span class="cal-class" aria-hidden="true"></span>' : ''}
-        <span class="cal-marks">${mk.slice(0, 4).map(k => `<i class="mk-${k}"></i>`).join('')}</span></button>`;
+        <span class="cal-lbls" aria-hidden="true">${mk.slice(0, 2).map(x => `<i class="lb-${x.k}">${esc(short(x.l))}</i>`).join('')}${mk.length > 2 ? `<i class="lb-more">+${mk.length - 2}</i>` : ''}</span>
+        <span class="cal-marks" aria-hidden="true">${mk.length ? `<b class="mk-n mk-${mk[0].k}">${mk.length}</b>` : ''}</span></button>`;
     }
 
     const selTasks = tasks.filter(t => t.due === sel);
     const selSteps = tasks.filter(t => !t.done).flatMap(t => (t.steps || []).filter(s => s.date === sel && s.date !== t.due && !s.done).map(s => ({ t, s })));
     const selEvents = events.filter(e => e.date === sel);
-    const selClasses = P.classesOn(sel);
+    const selClasses = acad ? P.classesOn(sel) : [];
     const selDate = P.parse(sel);
 
     const upcoming = [...tasks.filter(t => !t.done && t.due && t.due >= today).map(t => ({ d: t.due, html: P.taskRow(t), cat: t.kind === 'prova' ? 'provas' : 'tarefas' })),
@@ -355,10 +358,10 @@
     }).filter(w => w.list.length);
     const online = S.all('items').filter(it => it.area === 'faculdade' && it.status === 'cursando' && it.online);
 
-    const filters = [['all', 'Tudo'], ['tarefas', 'Tarefas'], ['provas', 'Provas'], ['academico', 'Calendário acadêmico'], ['feriados', 'Feriados']];
+    const filters = acad ? [['all', 'Tudo'], ['tarefas', 'Tarefas'], ['provas', 'Provas'], ['academico', 'Calendário acadêmico'], ['feriados', 'Feriados']] : [['all', 'Tudo']];
 
     return `
-    <header class="page-head"><h1>Agenda</h1><p class="lede">Prazos, provas, aulas e o calendário acadêmico no mesmo lugar.</p></header>
+    ${A0 ? '' : '<header class="page-head"><h1>Agenda completa</h1><p class="lede">Prazos, provas, aulas e o calendário acadêmico de todos os mundos.</p></header>'}
     <div class="chips" role="group" aria-label="Filtrar agenda">${filters.map(([k, l]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-act="agendaFilter" data-f="${k}">${l}</button>`).join('')}</div>
     <div class="agenda-grid">
       <section class="block cal">
@@ -368,12 +371,12 @@
           <button class="icon-btn" type="button" data-act="agendaMonth" data-delta="1" aria-label="Próximo mês">›</button>
         </div>
         <div class="cal-grid">${cells}</div>
-        <div class="cal-legend"><span><i class="mk-task"></i>tarefa</span><span><i class="mk-prova"></i>prova</span><span><i class="mk-prazo"></i>prazo acadêmico</span><span><i class="mk-feriado"></i>feriado</span><span><i class="cal-class"></i>tem aula</span></div>
+        <div class="cal-legend"><span><i class="mk-task"></i>tarefa</span><span><i class="mk-prova"></i>prova</span>${acad ? '<span><i class="mk-prazo"></i>prazo acadêmico</span><span><i class="mk-feriado"></i>feriado</span><span><i class="cal-class"></i>tem aula</span>' : ''}</div>
         ${sel !== today ? `<button class="link" type="button" data-act="agendaSel" data-d="${today}">Voltar para hoje</button>` : ''}
       </section>
       <section class="block day-panel">
         <div class="block-head"><h2>${sel === today ? 'Hoje' : P.DOW_LONG[selDate.getDay()]}<span class="faint">, ${selDate.getDate()} de ${P.MONTHS[selDate.getMonth()]}</span></h2>
-          <button class="btn ghost small" type="button" data-act="capture" data-type="tarefa" data-due="${sel}">+ Nesse dia</button></div>
+          <button class="btn ghost small" type="button" data-act="capture" data-type="tarefa" data-due="${sel}" ${A0 ? `data-area="${A0}"` : ''}>+ Nesse dia</button></div>
         <div class="list">
           ${selClasses.map(c => P.classRow(c, sel)).join('')}
           ${selEvents.map(P.eventRow).join('')}
@@ -385,20 +388,20 @@
         <div class="list">${upcoming.length ? upcoming.map(x => x.html).join('') : empty('Nada pela frente.', 'Nenhum item futuro com esse filtro.')}</div>
       </section>
     </div>
-    <section class="block">
-      <div class="block-head"><h2>Grade de aulas</h2><button class="link" type="button" data-act="go" data-to="areas">Editar matérias →</button></div>
+    ${acad ? `<section class="block">
+      <div class="block-head"><h2>Grade de aulas</h2><button class="link" type="button" data-act="worldTab" data-w="estudos" data-v="itens">Editar matérias →</button></div>
       ${week.length || online.length ? `<div class="week">${week.map(w => `<div class="week-day"><div class="eyebrow">${P.DOW_LONG[w.dow]}</div>${w.list.map(({ it, s }) => `<button type="button" class="week-class" data-act="openItem" data-id="${it.id}" style="--c:${P.color(it.color)}"><span class="mono">${esc(s.start)}–${esc(s.end)}</span><strong>${esc(it.title)}</strong></button>`).join('')}</div>`).join('')}
         ${online.length ? `<div class="week-day"><div class="eyebrow">on-line</div>${online.map(it => `<button type="button" class="week-class" data-act="openItem" data-id="${it.id}" style="--c:${P.color(it.color)}"><span class="mono">no seu ritmo</span><strong>${esc(it.title)}</strong></button>`).join('')}</div>` : ''}</div>`
-        : empty('Sem horários cadastrados.', 'Abra uma matéria e adicione o dia e horário da aula.', 'data-act="go" data-to="areas"', 'Abrir as pastas')}
-    </section>`;
+        : empty('Sem horários cadastrados.', 'Abra uma matéria e adicione o dia e horário da aula.', 'data-act="worldTab" data-w="estudos" data-v="itens"', 'Abrir as matérias')}
+    </section>` : ''}`;
   };
 
   /* ============================================================
      ÁREAS (Faculdade · Projetos · Leituras)
   ============================================================ */
-  P.views.areas = () => {
+  P.views.areas = (opts = {}) => {
     if (!P.areasOn().includes(P.ui.area)) P.ui.area = P.areasOn()[0] || 'projetos';
-    const area = P.ui.area, filt = P.ui.areaFilter;
+    const area = opts.area || P.ui.area, filt = P.ui.areaFilter;
     const all = S.all('items').filter(it => it.area === area);
     const list = all.filter(it => filt === 'todos' ? it.status !== 'arquivada' : filt === 'arquivo' ? ['arquivada', 'concluida', 'concluido'].includes(it.status) : (P.isActive(it) || it.status === 'quero' || it.status === 'pausado'))
       .sort((a, b) => (P.isActive(b) - P.isActive(a)) || a.title.localeCompare(b.title, 'pt'));
@@ -439,10 +442,10 @@
     }
 
     return `
-    <header class="page-head"><h1>${P.areasTitle()}</h1><p class="lede">${summary}</p></header>
+    ${opts.area ? `<p class="lede world-sub">${summary}</p>` : `<header class="page-head"><h1>Todas as pastas</h1><p class="lede">${summary}</p></header>
     <div class="seg" role="group" aria-label="Área">
       ${Object.entries(P.AREAS).filter(([k]) => P.areasOn().includes(k)).map(([k, a]) => `<button type="button" aria-pressed="${k === area}" class="seg-btn ${k === area ? 'on' : ''} a-${k}" data-act="setArea" data-a="${k}"><span aria-hidden="true">${a.icon}</span> ${a.label}</button>`).join('')}
-    </div>
+    </div>`}
     <div class="chips">
       ${[['ativos', 'Em andamento'], ['todos', 'Todos'], ['arquivo', 'Concluídos e arquivados']].map(([k, l]) => `<button type="button" class="chip ${filt === k ? 'on' : ''}" data-act="areaFilter" data-f="${k}">${l}</button>`).join('')}
     </div>
@@ -452,24 +455,26 @@
   /* ============================================================
      NOTAS
   ============================================================ */
-  P.views.notas = () => {
-    const u = P.ui;
+  P.views.notas = (opts = {}) => {
+    const u = P.ui, A0 = opts.area || null;
     const q = (u.notesQ || '').trim().toLowerCase();
     let notes = S.all('notes');
     const tags = [...new Set(notes.flatMap(n => n.tags || []))].sort((a, b) => a.localeCompare(b, 'pt'));
-    if (u.notesArea !== 'all') notes = notes.filter(n => (n.area || 'geral') === u.notesArea);
+    const noteArea = n => n.area || (n.itemId && S.get('items', n.itemId)?.area) || 'geral';
+    if (A0) notes = notes.filter(n => noteArea(n) === A0);
+    else if (u.notesArea !== 'all') notes = notes.filter(n => noteArea(n) === u.notesArea);
     if (u.notesTag) notes = notes.filter(n => (n.tags || []).includes(u.notesTag));
     if (u.notesFav) notes = notes.filter(n => n.fav);
     if (q) notes = notes.filter(n => (n.text + ' ' + P.itemName(n.itemId) + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q));
     notes.sort((a, b) => u.notesAsc ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
 
     return `
-    <header class="page-head row-head"><div><h1>Notas</h1><p class="lede">Ideias, trechos, conceitos e rabiscos de tudo que você estuda.</p></div>
-      <button class="btn primary" type="button" data-act="capture" data-type="nota">+ Nova nota</button></header>
+    ${A0 ? `<div class="world-actions"><button class="btn primary" type="button" data-act="capture" data-type="nota" data-area="${A0}">+ Nova nota</button></div>` : `<header class="page-head row-head"><div><h1>Todas as notas</h1><p class="lede">Ideias, trechos, conceitos e rabiscos de todos os mundos.</p></div>
+      <button class="btn primary" type="button" data-act="capture" data-type="nota">+ Nova nota</button></header>`}
     <div class="notes-tools">
       <label class="search"><span aria-hidden="true">⌕</span><input id="notes-q" type="search" placeholder="Buscar nas notas" value="${esc(u.notesQ || '')}" data-input="notesQ" aria-label="Buscar nas notas"></label>
       <div class="chips">
-        ${[['all', 'Todas'], ...P.areasOn().map(a => [a, P.AREAS[a].label]), ['geral', 'Soltas']].map(([k, l]) => `<button type="button" class="chip ${u.notesArea === k ? 'on' : ''}" data-act="notesArea" data-f="${k}">${l}</button>`).join('')}
+        ${A0 ? '' : [['all', 'Todas'], ...P.areasOn().map(a => [a, P.AREAS[a].label]), ['geral', 'Soltas']].map(([k, l]) => `<button type="button" class="chip ${u.notesArea === k ? 'on' : ''}" data-act="notesArea" data-f="${k}">${l}</button>`).join('')}
         <button type="button" class="chip ${u.notesFav ? 'on' : ''}" data-act="notesFav">★ Favoritas</button>
         <button type="button" class="chip" data-act="notesSort">${u.notesAsc ? 'Mais antigas ↑' : 'Mais recentes ↓'}</button>
       </div>

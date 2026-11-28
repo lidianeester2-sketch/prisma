@@ -508,7 +508,7 @@
       render: () => {
         const computed = C.balance(acc, F.txs());
         return `<p class="lede small">Abra o app do banco e digite o saldo que aparece agora. Eu comparo com o que está registrado aqui.</p>
-          <div class="calc-table"><div><span>Saldo calculado pelo Prisma</span><b>${C.formatMoney(computed)}</b></div></div>
+          <div class="calc-table"><div><span>Saldo calculado pelo Zarpa</span><b>${C.formatMoney(computed)}</b></div></div>
           <form class="form">${field('Saldo que o banco mostra', `<input name="reported" inputmode="decimal" autofocus class="money-input" placeholder="0,00">`)}
           <div class="conc-result" hidden></div>
           <div class="form-actions"><button class="btn primary" type="submit">Comparar</button></div></form>`;

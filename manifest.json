@@ -1,21 +1,52 @@
 {
-  "name": "Prisma",
-  "short_name": "Prisma",
-  "description": "Faculdade, projetos e leituras num lugar só.",
+  "name": "Zarpa",
+  "short_name": "Zarpa",
+  "description": "Organize, planeje, evolua. Estudos, finanças, projetos, leitura e vida pessoal numa viagem só.",
   "lang": "pt-BR",
-  "start_url": "./#hoje",
+  "start_url": "./#painel",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eef0fa",
-  "theme_color": "#eef0fa",
+  "background_color": "#fbeee3",
+  "theme_color": "#14424b",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Adicionar tarefa", "url": "./#hoje", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Agenda", "url": "./#agenda" },
-    { "name": "Notas", "url": "./#notas" }
+    {
+      "name": "Cabine",
+      "url": "./#painel",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Estudos",
+      "url": "./#estudos"
+    },
+    {
+      "name": "Financeiro",
+      "url": "./#fin"
+    }
   ]
 }

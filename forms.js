@@ -50,9 +50,9 @@
         const body = api.body.querySelector('.tab-body');
         const draw = () => {
           P.$$('.tab', api.body).forEach(b => { b.classList.toggle('on', b.dataset.tab === current); b.setAttribute('aria-pressed', b.dataset.tab === current); });
-          if (current === 'tarefa') taskForm(body, { due: preset.due ?? null, itemId: preset.itemId || '' }, false, api);
-          if (current === 'prazo') taskForm(body, { kind: 'trabalho', due: preset.due || P.addDays(P.today(), 7), itemId: preset.itemId || '' }, true, api);
-          if (current === 'nota') noteForm(body, { itemId: preset.itemId || '', text: '', tags: [] }, api);
+          if (current === 'tarefa') taskForm(body, { due: preset.due ?? null, itemId: preset.itemId || '', area: preset.area || null }, false, api);
+          if (current === 'prazo') taskForm(body, { kind: 'trabalho', due: preset.due || P.addDays(P.today(), 7), itemId: preset.itemId || '', area: preset.area || null }, true, api);
+          if (current === 'nota') noteForm(body, { itemId: preset.itemId || '', text: '', tags: [], area: preset.area || null }, api);
           if (current === 'evento') eventForm(body, { date: preset.due || P.today(), cat: 'evento' }, api);
           if (current === 'item') itemForm(body, { area: preset.area || P.ui.area || 'faculdade' }, api);
         };
@@ -183,7 +183,7 @@
         const text = f.text.value.trim();
         if (!text && !drawing) { P.toast('Escreva algo ou faça um desenho.'); return; }
         const itemId = f.itemId.value || null;
-        S.put('notes', { ...(existing ? n : {}), text, drawing, tags, itemId, area: itemArea(itemId) || (existing ? n.area : null), fav: !!n.fav });
+        S.put('notes', { ...(existing ? n : {}), text, drawing, tags, itemId, area: itemArea(itemId) || n.area || null, fav: !!n.fav });
         P.toast(existing ? 'Nota salva.' : 'Nota criada.'); api.close();
       });
     };

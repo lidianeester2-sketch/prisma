@@ -1,0 +1,282 @@
+/* ============================================================
+   MODO VIAGEM — a tela (entrega 1)
+   Cabine (Painel geral) com o mapa, o barco sendo montado,
+   o clima e o "planejar viagem". Cada acontecimento fica
+   guardado na viagem (coleção "viagem", criptografada na
+   nuvem) para alimentar o Estaleiro depois.
+============================================================ */
+(function () {
+  const S = P.store, V = P.voyageCore, esc = P.esc;
+  const now = () => Date.now();
+  const dBR = iso => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '');
+
+  const cfg = () => ({ on: true, title: null, mode: 'mes', ...(S.settings().voyage || {}) });
+  const setCfg = ch => S.setSettings({ voyage: { ...cfg(), ...ch } });
+  const isA = () => cfg().title !== 'capitao';                 // capitã (padrão) ou capitão
+  const P_ = P.voy = {};
+  P_.on = () => cfg().on !== false && P.hasPrisma();
+  P_.active = () => S.all('viagem').find(v => v.status === 'ativa') || null;
+  P_.all = () => S.all('viagem').sort((a, b) => (a.startTs || 0) - (b.startTs || 0));
+  P_.capt = () => (isA() ? 'capitã' : 'capitão');
+  // apelidos das alas (subtítulo pequeno, o nome claro continua)
+  P_.sub = key => (!P_.on() ? '' : ({ painel: `cabine ${isA() ? 'da capitã' : 'do capitão'}`, estudos: 'biblioteca de bordo', fin: 'cofre do contramestre', projetos: 'sala de mapas', leitura: `biblioteca ${isA() ? 'da capitã' : 'do capitão'}`, pessoal: 'convés' })[key] || '');
+  const ALA = { estudos: 'Estudos', projetos: 'Projetos', fin: 'Financeiro', leitura: 'Leitura', pessoal: 'Vida pessoal', geral: 'Soltas' };
+
+  /* ---------------- dados para o motor ---------------- */
+  const pagesIn = (start, end) => { let n = 0; const last = P.today() < end ? P.today() : end; for (let d = start; d <= last; d = P.addDays(d, 1)) n += P.pagesOn(d) || 0; return n; };
+  const data = voy => ({
+    tasks: S.all('tasks'), habits: S.all('habits'), txs: P.hasFin() && P.fin ? P.fin.txs() : [], fin: P.hasFin(),
+    pagesRead: voy ? pagesIn(voy.start, voy.end) : 0, aOf: t => P.worldOfArea(P.areaOf(t)) || 'geral'
+  });
+  const compute = voy => { const list = V.units(data(voy), voy, P.today()); const r = V.tick(voy, list, now()); return { ...r, list }; };
+
+  /* ---------------- clima ---------------- */
+  P_.weather = () => {
+    const today = P.today();
+    const lateTasks = S.all('tasks').filter(t => !t.done && t.due && t.due < today).length;
+    let lateBills = 0, overspend = false;
+    if (P.hasFin() && P.fin) {
+      lateBills = P.fin.txs().filter(x => x.kind === 'despesa' && x.status === 'previsto' && !x.envelope && !x.noDue && x.date < today).length;
+      try { const w = P.fin.snap().week; overspend = !!(w && w.limit > 0 && w.spent > w.limit); } catch (e) {}
+    }
+    return V.weather({ lateTasks, lateBills, overspend });
+  };
+  const causeTxt = (wx, open) => wx.causes.map(c => c.k === 'atraso' ? `${c.n} tarefa${c.n > 1 ? 's' : ''} atrasada${c.n > 1 ? 's' : ''}` : c.k === 'conta' ? (open ? `${c.n} conta${c.n > 1 ? 's' : ''} vencida${c.n > 1 ? 's' : ''} no Cofre` : 'mar agitado no Cofre') : c.k === 'gasto' ? (open ? 'gasto acima do planejado na semana' : 'mar agitado no Cofre') : `${c.n} nota baixa`);
+  const finOpen = () => P.hasFin() && P.fin && !P.fin.locked();
+
+  /* ---------------- o diário (acontecimentos) ---------------- */
+  const addLog = (voy, k, text, extra = {}) => ({ ...voy, log: (voy.log || []).concat([{ at: now(), k, text, ...extra }]) });
+
+  // grava créditos e acontecimentos (roda depois de qualquer mudança nos dados)
+  P_.tick = () => {
+    if (!P.hasPrisma()) return;   // desligado, a viagem continua sendo registrada (só não aparece)
+    let voy = P_.active(); if (!voy) return;
+    const r = compute(voy); let v = r.voy, changed = r.changed;
+    r.events.forEach(e => {
+      if (e.k === 'porto') { const name = voy.ports[e.i]; v = addLog(v, 'porto', `Chegamos ao ${name} (${e.pct}%). O barco ganhou: ${PARTS[e.i + 1]}.`, { pct: e.pct }); if (P_.on()) P.toast(`⚓ Terra à vista: ${name}! O barco ganhou ${PARTS[e.i + 1]}.`); }
+      if (e.k === 'ilha') { v = addLog(v, 'ilha', `Chegamos à ${voy.dest}! Viagem completa.`, { pct: 100 }); if (P_.on()) P.toast(`🏝️ ${voy.dest}! Chegamos, ${P_.capt()}!`); }
+      if (e.k === 'carga') {
+        const last = (v.log || [])[v.log.length - 1];
+        if (last && last.k === 'carga' && P.iso(last.at) === P.today()) { const n = (last.n || 0) + e.n; v = { ...v, log: v.log.slice(0, -1).concat([{ ...last, at: now(), n, text: `Carga nova a bordo: +${n}. A ilha ficou um pouco mais longe.` }]) }; }
+        else v = addLog(v, 'carga', `Carga nova a bordo: +${e.n}. A ilha ficou um pouco mais longe.`, { n: e.n });
+      }
+    });
+    // clima: só registra quando muda
+    const wx = P_.weather();
+    if ((voy.wx ?? 0) !== wx.level) {
+      v = { ...v, wx: wx.level }; changed = true;
+      v = wx.level > (voy.wx ?? 0) ? addLog(v, 'tempestade', `${wx.label}: ${causeTxt(wx, false).join(', ')}.`, { level: wx.level }) : wx.level === 0 ? addLog(v, 'calmaria', 'O mar acalmou. Céu limpo de novo.') : v;
+    }
+    if (changed) S.put('viagem', v);
+  };
+  S.on(P.debounce(info => { if (!info?.col || info.col !== 'viagem') P_.tick(); }, 700));
+
+  /* ---------------- desenhos ---------------- */
+  const PARTS = ['o casco', 'o mastro', 'a vela', 'o leme e a cabine', 'a bandeira', 'o acabamento final'];
+  // o barco, montado até a etapa "stage" (0 = só o casco … 5 = completo). Proa para a direita.
+  P_.shipSVG = (stage = 0, { color = '#14424b', sail = '#fbeee3', flag = '#ee6a45' } = {}) => `
+    <g class="ship s${stage}">
+      ${stage >= 3 ? `<path d="M-33 -1 L-40 10 L-35 11 Z" fill="#0c2c33"/><rect x="-24" y="-17" width="18" height="15" rx="3" fill="#f3e3c8" stroke="#0c2c33" stroke-width="1.5"/><rect x="-19" y="-13" width="5" height="5" rx="1" fill="#7fb6d8"/>` : ''}
+      ${stage >= 1 ? '<rect x="1" y="-62" width="3.5" height="62" rx="1.5" fill="#0c2c33"/>' : ''}
+      ${stage >= 2 ? `<path d="M6 -58 C 30 -44, 32 -22, 8 -8 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2"/><path d="M-1 -54 L-1 -10 L-22 -10 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2" opacity=".95"/>${stage >= 5 ? '<path d="M14 -36 l3 -6 l3 6 l-6 -3.6 h6 z" fill="#f2c230"/>' : ''}` : ''}
+      ${stage >= 4 ? `<path d="M4 -62 L26 -57 L4 -51 Z" fill="${flag}"/>` : ''}
+      <path d="M-36 -2 L40 -2 Q36 14 22 16 L-26 16 Q-34 12 -36 -2 Z" fill="${color}" stroke="#0c2c33" stroke-width="1.5"/>
+      <path d="M-34 4 L38 4" stroke="#0c2c33" stroke-width="1" opacity=".5"/>
+      ${stage >= 5 ? '<circle cx="-14" cy="8" r="2.4" fill="#ffe27a"/><circle cx="0" cy="8" r="2.4" fill="#ffe27a"/><circle cx="14" cy="8" r="2.4" fill="#ffe27a"/>' : ''}
+      ${stage === 0 ? '<path d="M-8 -2 L-22 -14 M10 -2 L22 -14" stroke="#0c2c33" stroke-width="2.5" stroke-linecap="round"/>' : ''}
+    </g>`;
+
+  const W = 1000, H = 240;
+  const pt = t => [60 + t * 820, 112 + 38 * Math.sin(t * Math.PI * 2.1 + 0.5)];
+  const pathTo = t1 => { let d = ''; for (let i = 0; i <= 80; i++) { const t = t1 * i / 80; const [x, y] = pt(t); d += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
+  const wrap = (s, n = 18) => { const w = s.split(' '), out = ['']; w.forEach(x => { if ((out[out.length - 1] + ' ' + x).trim().length > n) out.push(x); else out[out.length - 1] = (out[out.length - 1] + ' ' + x).trim(); }); return out; };
+  const SEA = [['#e6f1ee', '#bcdad5'], ['#dfe9e7', '#a9c5c1'], ['#d3dbdc', '#8fa6a9']];
+  P_.mapSVG = (voy, p, wx) => {
+    const t = Math.min(1, p.shipPct / 100), [sx, sy] = pt(t), lvl = wx.level;
+    const ports = V.PORTS.slice(0, 4).map((pc, i) => { const [x, y] = pt(pc / 100), on = (voy.reached || []).includes(pc);
+      return `<g class="port ${on ? 'on' : ''}"><circle cx="${x}" cy="${y}" r="10" fill="${on ? '#16535d' : '#fff'}" stroke="#16535d" stroke-width="3"/>${on ? `<path d="M${x - 4} ${y} l3 3 l6 -6" stroke="#fff" stroke-width="2.4" fill="none"/>` : ''}
+        <text class="map-lbl" x="${x}" y="${y + 34}" text-anchor="middle">${wrap(voy.ports[i]).map((l, k) => `<tspan x="${x}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join('')}<tspan class="map-pct" x="${x}" dy="15">${pc}%</tspan></text></g>`; }).join('');
+    const [ix, iy] = pt(1);
+    const sky = lvl === 0 ? `<g transform="translate(940 38)"><circle r="17" fill="#f3a83b"/><g stroke="#f3a83b" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${Math.cos(a / 57.3) * 23}" y1="${Math.sin(a / 57.3) * 23}" x2="${Math.cos(a / 57.3) * 30}" y2="${Math.sin(a / 57.3) * 30}"/>`).join('')}</g></g>`
+      : `<g transform="translate(930 40)"><ellipse cx="0" cy="0" rx="34" ry="16" fill="${lvl === 2 ? '#7d8b97' : '#c3ced6'}"/><ellipse cx="-18" cy="6" rx="22" ry="12" fill="${lvl === 2 ? '#6c7a86' : '#b3c0ca'}"/>${lvl === 2 ? '<path d="M2 14 l-8 14 h7 l-6 13" stroke="#f3a83b" stroke-width="3" fill="none" stroke-linejoin="round"/>' : '<path d="M-60 2 h22 M-66 12 h26" stroke="#9fb3c2" stroke-width="2.5" stroke-linecap="round"/>'}</g>`;
+    return `<svg class="voy-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa da viagem: o navio está em ${Math.floor(p.shipPct)}% do caminho até a ${esc(voy.dest)}. ${(voy.reached || []).filter(x => x < 100).length} de 4 portos alcançados. ${wx.label}.">
+      <defs><linearGradient id="voy-sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${SEA[lvl][0]}"/><stop offset="1" stop-color="${SEA[lvl][1]}"/></linearGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#voy-sea)"/>
+      <g stroke="#ffffff" stroke-width="2" fill="none" opacity=".55">${[[60, 40], [330, 210], [520, 30], [700, 215], [180, 215], [800, 70]].map(([x, y]) => `<path d="M${x} ${y} q12 -6 24 0 t24 0"/>`).join('')}</g>
+      ${sky}
+      <path d="${pathTo(1)}" fill="none" stroke="#3a8c8f" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+      ${t > 0 ? `<path d="${pathTo(t)}" fill="none" stroke="#16535d" stroke-width="6" stroke-linecap="round"/>` : ''}
+      <circle cx="${pt(0)[0]}" cy="${pt(0)[1]}" r="8" fill="#16535d"/>
+      ${ports}
+      <g transform="translate(${ix} ${iy})"><ellipse cx="0" cy="8" rx="62" ry="22" fill="#f3dfb5"/><ellipse cx="0" cy="2" rx="42" ry="16" fill="#4c9a63"/>
+        <path d="M6 -2 C 6 -22, 10 -34, 14 -40" stroke="#7a5230" stroke-width="4" fill="none"/><path d="M14 -40 c-14 -2 -22 6 -24 10 M14 -40 c12 -6 22 0 24 6 M14 -40 c-4 -10 -14 -12 -20 -10 M14 -40 c8 -10 18 -8 22 -4" stroke="#3f8a5a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <text class="map-lbl island-lbl" x="${ix}" y="${iy + 52}" text-anchor="middle">${wrap(voy.dest, 22).map((l, k) => `<tspan x="${ix}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join('')}</text>
+      <g transform="translate(${sx} ${sy + 4}) scale(.95)">${P_.shipSVG(voy.stage || 0)}</g>
+    </svg>`;
+  };
+
+  /* ---------------- Cabine (Painel geral) ---------------- */
+  P_.greet = name => `Bons ventos, ${P_.capt()}${name ? ' ' + esc(name) : ''}`;
+  const pctTxt = v => `${Math.floor(v)}%`;
+  P_.cabin = () => {
+    if (!P_.on()) return null;
+    const voy = P_.active(), today = P.today();
+    if (!voy) return { card: `<section class="card voy-card voy-start"><div class="voy-start-in"><div>${`<svg viewBox="-50 -70 100 92" class="voy-start-ship" aria-hidden="true">${P_.shipSVG(0)}</svg>`}</div>
+      <div><span class="eyebrow">Modo viagem</span><h2>${P_.all().length ? 'Hora de zarpar de novo' : 'Vamos zarpar?'}</h2><p class="calm">Escolha quanto tempo dura a viagem e confira o que vai a bordo. Cada coisa feita leva o navio mais perto da ilha, e cada porto põe uma peça no seu barco.</p>
+      <div class="form-actions" style="justify-content:flex-start"><button class="btn primary" type="button" data-act="voyPlan">Planejar a viagem ⛵</button><button class="link" type="button" data-act="voyHow">Como funciona</button></div></div></div></section>`, side: '' };
+    const r = compute(voy), p = r.p, wx = P_.weather();
+    const ended = today > voy.end, landed = p.shipPct >= 100;
+    const daysLeft = Math.max(0, V.dayDiff(today, voy.end) + 1);
+    const nextName = p.nextPort == null ? null : p.nextPort === 100 ? voy.dest : voy.ports[V.PORTS.indexOf(p.nextPort)];
+    const top = ended ? `<div class="voy-next end"><b>A viagem chegou ao fim (${dBR(voy.end)}).</b> O navio parou em ${pctTxt(p.shipPct)}. Encerrar ou esticar mais uns dias?
+        <div class="form-actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" data-act="voyEnd">Encerrar e zarpar de novo</button><button class="btn ghost small" type="button" data-act="voyExtend" data-d="3">+3 dias</button><button class="btn ghost small" type="button" data-act="voyExtend" data-d="7">+7 dias</button></div></div>`
+      : landed ? `<div class="voy-next"><b>Chegamos à ${esc(voy.dest)}! 🏝️</b>Viagem completa. Dá para seguir até ${dBR(voy.end)} ou atracar já e zarpar de novo.<div class="form-actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" data-act="voyEnd">Atracar e zarpar de novo</button></div></div>`
+      : `<div class="voy-next"><b>Próximo porto: ${esc(nextName)} (${p.nextPort}%)</b>Faltam ${p.need} carga${p.need > 1 ? 's' : ''} (tarefas, etapas, contas, hábitos ou páginas). O barco ganha ${PARTS[(voy.stage || 0) + 1] || 'o acabamento'}.</div>`;
+    const routeList = `<ol class="voy-route" aria-label="Portos desta viagem">${V.PORTS.map((pc, i) => { const on = (voy.reached || []).includes(pc), nm = pc === 100 ? voy.dest : voy.ports[i], nx = pc === p.nextPort; return `<li class="${on ? 'on' : ''} ${nx ? 'next' : ''}"><span aria-hidden="true">${on ? '✓' : nx ? '▸' : '·'}</span>${esc(nm)} <small>${pc}%${on ? ' · alcançado' : nx ? ' · próximo' : ''}</small></li>`; }).join('')}</ol>`;
+    const open = !!P.ls.get('prisma2:voyOpen', false);
+    const scene = `<svg class="voy-scene" viewBox="0 0 300 150" aria-hidden="true">
+        <g fill="#f6c9a8" opacity=".7"><ellipse cx="62" cy="58" rx="34" ry="10"/><ellipse cx="80" cy="50" rx="20" ry="11"/><ellipse cx="240" cy="44" rx="30" ry="9"/><ellipse cx="256" cy="37" rx="16" ry="9"/></g>
+        <g transform="translate(160 104) scale(1.35)">${P_.shipSVG(voy.stage || 0)}</g>
+        <path d="M0 150 C 50 118, 100 120, 150 128 S 250 112, 300 118 L 300 150 Z" fill="#5fb3a8" opacity=".6"/>
+        <path d="M40 150 C 90 130, 150 134, 200 140 S 270 128, 300 132 L 300 150 Z" fill="#2e8a86"/></svg>`;
+    const card = `<section class="card voy-card">
+      <div class="voy-row">
+        <div class="voy-l">
+          <span class="voy-title"><span aria-hidden="true">${P.IC?.flag || '⚑'}</span>Viagem atual · até ${dBR(voy.end)}${ended ? '' : ` · ${daysLeft} dia${daysLeft === 1 ? '' : 's'}`}</span>
+          <div class="voy-pctrow"><b>${pctTxt(p.shipPct)}</b><span class="voy-bar" role="img" aria-label="${pctTxt(p.shipPct)} da viagem"><i style="width:${Math.min(100, p.shipPct)}%"></i></span></div>
+          <span class="voy-dest">Rumo à ${esc(voy.dest)}</span>
+          <span class="voy-meta">${p.nextPort && !ended ? `Próximo porto: <b>${esc(nextName)}</b> · faltam ${p.need} carga${p.need > 1 ? 's' : ''}` : `${p.done} de ${p.total} cargas entregues`}</span>
+        </div>
+        ${scene}
+        <button class="voy-toggle" type="button" data-act="voyToggle" aria-expanded="${open}" aria-controls="voy-more" aria-label="${open ? 'Esconder' : 'Ver'} o mapa da viagem">${P.IC?.chev || '›'}</button>
+      </div>
+      ${ended || landed ? top : ''}
+      <div class="voy-more" id="voy-more" ${open ? '' : 'hidden'}>
+        ${ended || landed ? '' : top}
+        <div class="voy-map-wrap">${P_.mapSVG(voy, p, wx)}</div>
+        ${routeList}
+        <p class="voy-links calm small">${p.done} de ${p.total} cargas entregues · <button class="link" type="button" data-act="voyPlan">ajustar a viagem</button> · <button class="link" type="button" data-act="voyHow">como o navio anda</button></p>
+      </div>
+    </section>`;
+    const wxIco = ['☀️', '🌬️', '⛈️'][wx.level];
+    const side = `<section class="card voy-wx lv${wx.level}"><div class="wx-ico" aria-hidden="true">${wxIco}</div><div><h2>Clima: ${wx.label.toLowerCase()}</h2>
+      ${wx.level === 0 ? '<p class="calm">Nada atrasado, nada vencido. Vento a favor.</p>' : `<p class="calm">O navio não volta por causa disso. Para o mar acalmar:</p><ul>${causeTxt(wx, finOpen()).map(c => `<li>${esc(c)}</li>`).join('')}</ul>`}</div></section>`;
+    // navio ancorado (dias sem abrir o app): uma vez, sem culpa
+    const anc = P.ls.get('prisma2:anchored', null);
+    const ancHtml = anc && anc.date === today ? `<section class="card voy-anchor"><span aria-hidden="true">⚓</span><div><b>O navio ficou ancorado ${anc.days} dias.</b><p class="calm">Acontece. Descansar também é rota. Seu progresso está todo aqui, do jeito que você deixou.</p></div><button class="icon-btn" type="button" data-act="voyAnchorOk" aria-label="Fechar aviso">✕</button></section>` : '';
+    return { card: ancHtml + card, side };
+  };
+
+  /* ---------------- planejar viagem (propor e ajustar) ---------------- */
+  P_.plan = () => {
+    const cur = P_.active(), c = cfg(), today = P.today();
+    const salEnd = P.hasFin() && P.fin ? (() => { try { return P.fin.snap().cycle.end; } catch (e) { return null; } })() : null;
+    const st = { title: c.title || 'capita', mode: cur?.mode || c.mode || 'mes', date: cur?.mode === 'data' ? cur.end : (c.date || ''), dest: cur?.dest || '', off: (cur?.plan?.off || []).slice(), pages: cur?.plan?.pages ?? null, habits: { ...(cur?.plan?.habits || {}) } };
+    const seed = cur?.seed || Math.floor(Math.random() * 1e9);
+    const nm = cur ? { ports: cur.ports, island: cur.dest } : V.names(seed);
+    if (!st.dest) st.dest = nm.island;
+    const endOf = () => (cur && st.mode === cur.mode && st.mode !== 'data' ? cur.end : V.endFor(st.mode, cur?.start || today, { salaryEnd: salEnd, date: st.date }));
+    const days = () => Math.max(1, V.dayDiff(cur?.start || today, endOf()) + 1);
+    const habits = S.all('habits').sort((a, b) => a.order - b.order);
+    const goal = S.settings().reading || {};
+    if (st.pages == null) st.pages = P.areasOn().includes('leituras') && goal.daily ? goal.daily * days() : 0;
+    habits.forEach(h => { if (st.habits[h.id] == null) st.habits[h.id] = Math.max(3, Math.round(days() * 0.6)); });
+    const draft = () => ({ start: cur?.start || today, end: endOf(), startTs: cur?.startTs || now(), plan: { off: st.off, pages: st.pages, habits: st.habits } });
+    P.sheet({ title: cur ? 'Ajustar a viagem' : 'Planejar a viagem', kicker: 'modo viagem', wide: true,
+      render: () => {
+        const d = draft(), all = V.units(data(d), { ...d, plan: { pages: st.pages, habits: st.habits } }, today);
+        const by = {}; all.forEach(u => { (by[u.ala] = by[u.ala] || 0); by[u.ala]++; });
+        const on = V.units(data(d), d, today).length;
+        const alas = Object.keys(by).sort((a, b) => Object.keys(ALA).indexOf(a) - Object.keys(ALA).indexOf(b));
+        return `<form class="form voy-plan">
+          ${cur ? '' : `<div class="field"><span class="field-label" id="vp-t">Como o navio te chama?</span><div class="chips compact" role="group" aria-labelledby="vp-t">${[['capita', 'Capitã'], ['capitao', 'Capitão']].map(([k, l]) => `<button type="button" class="chip ${st.title === k ? 'on' : ''}" aria-pressed="${st.title === k}" data-vt="${k}">${l}</button>`).join('')}</div></div>`}
+          <div class="field"><span class="field-label" id="vp-d">Quanto tempo dura a viagem?</span><div class="chips compact" role="group" aria-labelledby="vp-d">
+            <button type="button" class="chip ${st.mode === 'mes' ? 'on' : ''}" aria-pressed="${st.mode === 'mes'}" data-vm="mes">Um mês certinho</button>
+            ${salEnd ? `<button type="button" class="chip ${st.mode === 'salario' ? 'on' : ''}" aria-pressed="${st.mode === 'salario'}" data-vm="salario">Até o próximo salário</button>` : ''}
+            <button type="button" class="chip ${st.mode === 'data' ? 'on' : ''}" aria-pressed="${st.mode === 'data'}" data-vm="data">Até uma data</button></div>
+            ${st.mode === 'data' ? `<input type="date" name="date" min="${P.addDays(today, 1)}" value="${st.date || ''}" aria-label="Data de chegada" style="margin-top:8px">` : ''}
+            <span class="hint">Chegada prevista: ${P.fmtDate(endOf())} · ${days()} dias.</span></div>
+          <label class="field"><span class="field-label">Destino (a ilha)</span><input name="dest" value="${esc(st.dest)}" maxlength="40"></label>
+          <div class="field"><span class="field-label">O que vai a bordo</span>
+            <div class="list voy-cargo">${alas.length ? alas.map(a => `<label class="row check-row"><input type="checkbox" data-ala="${a}" ${st.off.includes(a) ? '' : 'checked'}><span class="row-main as-text"><span class="row-title">${ALA[a]}${P_.sub(a) ? ` <small class="faint">· ${P_.sub(a)}</small>` : ''}</span><span class="row-meta">${by[a]} carga${by[a] > 1 ? 's' : ''}${a === 'fin' ? ' (contas e parcelas do período)' : a === 'leitura' ? ' (20 páginas = 1)' : a === 'pessoal' ? ' (3 dias de hábito = 1)' : ''}</span></span></label>`).join('') : '<p class="calm">Ainda não há nada planejado para o período. Cadastre tarefas, provas ou hábitos e elas entram na viagem.</p>'}</div></div>
+          ${P.areasOn().includes('leituras') ? `<label class="field"><span class="field-label">Meta de páginas na viagem</span><input name="pages" type="number" min="0" step="10" value="${st.pages}"><span class="hint">0 = Leitura não entra. ${goal.daily ? `Sua meta diária (${goal.daily}) × ${days()} dias = ${goal.daily * days()}.` : ''}</span></label>` : ''}
+          ${habits.length ? `<div class="field"><span class="field-label">Dias de hábito na viagem</span>${habits.map(h => `<label class="row-fields hb-row"><span>${esc(h.name)}</span><input type="number" min="0" max="${days()}" data-hab="${h.id}" value="${st.habits[h.id]}" aria-label="Dias de ${esc(h.name)}"></label>`).join('')}<span class="hint">Sugestão: 60% dos dias. 0 = esse hábito não entra.</span></div>` : ''}
+          <div class="voy-sum"><b>${on} carga${on === 1 ? '' : 's'} até a ilha</b><span>Coisa nova que aparecer no caminho entra na viagem e afasta um pouco a ilha. O navio nunca volta.</span></div>
+          <p class="form-error" hidden></p>
+          <div class="form-actions"><button class="btn primary" type="submit">${cur ? 'Salvar ajustes' : 'Zarpar ⛵'}</button></div></form>`;
+      },
+      mount: api => {
+        const f = api.body.querySelector('form');
+        const keep = () => { st.dest = f.dest.value; if (f.pages) st.pages = Math.max(0, parseInt(f.pages.value || '0', 10)); P.$$('[data-hab]', api.body).forEach(i => { st.habits[i.dataset.hab] = Math.max(0, parseInt(i.value || '0', 10)); }); if (f.date) st.date = f.date.value; };
+        P.$$('[data-vt]', api.body).forEach(b => b.onclick = () => { keep(); st.title = b.dataset.vt; api.refresh(); });
+        P.$$('[data-vm]', api.body).forEach(b => b.onclick = () => { keep(); st.mode = b.dataset.vm; api.refresh(); });
+        P.$$('[data-ala]', api.body).forEach(c => c.onchange = () => { keep(); const a = c.dataset.ala; st.off = c.checked ? st.off.filter(x => x !== a) : st.off.concat([a]); api.refresh(); });
+        f.addEventListener('change', e => { if (e.target.name === 'pages' || e.target.dataset.hab || e.target.name === 'date') { keep(); api.refresh(); } });
+        f.onsubmit = e => {
+          e.preventDefault(); keep();
+          const err = m => { const p = api.body.querySelector('.form-error'); p.textContent = m; p.hidden = false; };
+          if (st.mode === 'data' && !(st.date > today)) return err('Escolha uma data de chegada depois de hoje.');
+          if (!st.dest.trim()) return err('Dê um nome para a ilha.');
+          setCfg({ title: st.title, mode: st.mode, date: st.mode === 'data' ? st.date : null });
+          const end = endOf(), plan = { off: st.off, pages: st.pages, habits: st.habits };
+          let v;
+          if (cur) {
+            v = { ...cur, end, mode: st.mode, dest: st.dest.trim(), plan };
+            const ch = []; if (end !== cur.end) ch.push(`chegada para ${dBR(end)}`); if (v.dest !== cur.dest) ch.push(`destino: ${v.dest}`);
+            v = addLog(v, 'ajuste', `Viagem ajustada${ch.length ? ': ' + ch.join(', ') : ''}.`);
+          } else {
+            v = { id: 'v' + now().toString(36), n: P_.all().length + 1, seed, start: today, startTs: now(), end, mode: st.mode, dest: st.dest.trim(), ports: nm.ports, plan, status: 'ativa', credit: {}, reopen: {}, reached: [], best: 0, stage: 0, wx: P_.weather().level, log: [] };
+            v.pre = V.units(data(v), v, today).filter(u => u.done).map(u => u.key);   // já estava feito antes de zarpar
+            v = addLog(v, 'zarpou', `Zarpamos rumo à ${v.dest}. Chegada prevista: ${dBR(end)}.`);
+          }
+          const r = compute(v); v = { ...r.voy, lastTotal: r.p.total };
+          S.put('viagem', v);
+          api.close(); P.toast(cur ? 'Viagem ajustada.' : `⛵ Zarpamos, ${P_.capt()}! Rumo à ${v.dest}.`);
+          if (location.hash !== '#painel') P.go('painel');
+        };
+      } });
+  };
+
+  P_.how = () => P.sheet({ title: 'Como o navio anda', kicker: 'modo viagem',
+    render: () => `<div class="voy-how">
+      <p>Cada coisa que você <b>faz</b> durante a viagem é uma carga entregue, e o navio anda:</p>
+      <ul><li>tarefa, prova, entrega ou etapa feita = 1</li><li>conta ou parcela paga = 1</li><li>3 dias de hábito = 1</li><li>20 páginas lidas = 1</li></ul>
+      <p><b>A ilha</b> é tudo o que estava planejado para o período. Se algo novo aparece no caminho, ele entra na viagem e a ilha fica um pouco mais longe, mas <b>o navio nunca volta</b>.</p>
+      <p><b>Desfez sem querer?</b> Em até 10 minutos, o navio entende que foi engano. Depois disso, o que você conquistou fica, e a coisa reaberta vira uma carga nova.</p>
+      <p><b>Portos</b> em 20%, 40%, 60% e 80%: cada um põe uma peça no barco (mastro, vela, leme e cabine, bandeira). Na ilha, o barco ganha o acabamento final.</p>
+      <p><b>Clima:</b> coisas atrasadas, contas vencidas e gastos acima do planejado trazem vento ou tempestade. Isso só muda o céu: o navio não perde nada.</p>
+      <p><b>Dias sem abrir o app:</b> o navio fica ancorado esperando você. Sem perder nada.</p></div>
+      <div class="form-actions"><button class="btn primary" type="button" data-ok>Entendi</button></div>`,
+    mount: api => { api.body.querySelector('[data-ok]').onclick = () => api.close(); } });
+
+  // fim de viagem: encerra (vai para o Estaleiro) e abre o planejamento da próxima
+  P_.end = () => {
+    const v = P_.active(); if (!v) return;
+    const r = compute(v);
+    let done = { ...r.voy, status: 'encerrada', endedAt: now(), finalPct: Math.floor(r.p.shipPct), finalStage: r.voy.stage, finalDone: r.p.done, finalTotal: r.p.total };
+    done = addLog(done, 'fim', r.p.shipPct >= 100 ? `Atracamos na ${v.dest}. Viagem completa!` : `Viagem encerrada em ${Math.floor(r.p.shipPct)}%. O navio vai para o Estaleiro.`);
+    S.put('viagem', done);
+    P.toast(r.p.shipPct >= 100 ? '🏝️ Viagem completa! O navio foi para o Estaleiro.' : '⚓ Viagem encerrada. O navio foi para o Estaleiro.');
+    setTimeout(P_.plan, 400);
+  };
+  P_.extend = n => { const v = P_.active(); if (!v) return; const end = P.addDays(v.end < P.today() ? P.today() : v.end, n); S.put('viagem', addLog({ ...v, end }, 'ajuste', `Viagem esticada até ${dBR(end)}.`)); P.toast(`Mais ${n} dias de viagem.`); };
+
+  // navio ancorado: guarda quando o app foi aberto pela última vez (neste aparelho)
+  P_.boot = () => {
+    const today = P.today(), last = P.ls.get('prisma2:lastOpen', null);
+    if (last && last < today) { const gap = V.dayDiff(last, today) - 1; const v = P_.active(); if (gap >= 2 && v && P_.on()) { P.ls.set('prisma2:anchored', { days: gap, date: today }); S.put('viagem', addLog(v, 'ancorado', `O navio ficou ancorado ${gap} dias. Seguimos viagem.`)); } }
+    P.ls.set('prisma2:lastOpen', today);
+    setTimeout(P_.tick, 1200);
+  };
+
+  Object.assign(P.actions, {
+    voyPlan: () => P_.plan(),
+    voyHow: () => P_.how(),
+    voyToggle: () => { P.ls.set('prisma2:voyOpen', !P.ls.get('prisma2:voyOpen', false)); P.render(); },
+    voyEnd: async () => { const v = P_.active(); if (!v) return; if (await P.ask(`Encerrar a viagem rumo à ${v.dest}? O navio vai para o Estaleiro do jeito que está e começamos outra.`, 'Encerrar viagem', false)) P_.end(); },
+    voyExtend: el => P_.extend(+el.dataset.d),
+    voyAnchorOk: () => { P.ls.del('prisma2:anchored'); P.render(); },
+    voyOn: el => { setCfg({ on: el.dataset.v === '1' }); P.render(); P.renderNav?.(location.hash.slice(1) || 'painel'); },
+    voyTitle: el => { setCfg({ title: el.dataset.v }); P.render(); }
+  });
+})();

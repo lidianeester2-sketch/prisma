@@ -15,7 +15,7 @@
    a senha nova.
 ============================================================ */
 (function () {
-  const ENC_COLS = ['fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc'];
+  const ENC_COLS = ['fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc', 'fin_acordo', 'fin_comprov', 'fin_conq', 'viagem'];
   const PREFIX = 'enc:v1:';
   const ITER = 310000;
   const te = new TextEncoder(), td = new TextDecoder();
@@ -151,7 +151,7 @@
       P.sheet({ title: 'Destravar o financeiro', kicker: 'Código de recuperação',
         render: () => `<form class="form">
           <p class="ask-msg">${msg ? esc(msg) : 'Sua senha foi trocada e este aparelho ainda não tem a chave do financeiro.'}</p>
-          <p class="ask-msg"><b>Jeito mais fácil:</b> abra o Prisma no celular ou computador em que você continua logada. Ele destranca sozinho e depois funciona aqui também.</p>
+          <p class="ask-msg"><b>Jeito mais fácil:</b> abra o Zarpa no celular ou computador em que você continua logada. Ele destranca sozinho e depois funciona aqui também.</p>
           <label class="field"><span class="field-label">Ou digite o código de recuperação (24 letras)</span><input name="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required></label>
           <p class="form-error" hidden></p>
           <div class="form-actions"><button class="btn ghost" type="button" data-later>Agora não</button><button class="btn primary" type="submit">Destravar</button></div></form>`,
@@ -190,7 +190,7 @@
       P.sheet({ title: 'Código de recuperação', kicker: 'Guarde em um lugar seguro', keep: true,
         render: () => `<p class="ask-msg">${note ? esc(note) + ' ' : ''}Se um dia você esquecer a senha <b>e</b> não estiver logada em nenhum aparelho, só este código abre o seu financeiro. ${first ? 'Leva 10 segundos.' : ''}</p>
           <div class="vault-code" hidden></div>
-          <p class="hint">Guarde fora do Prisma: num gerenciador de senhas, num print guardado ou anotado no papel. Não mande para ninguém.</p>
+          <p class="hint">Guarde fora do Zarpa: num gerenciador de senhas, num print guardado ou anotado no papel. Não mande para ninguém.</p>
           <div class="form-actions"><button class="btn ghost" type="button" data-later>${first ? 'Depois' : 'Fechar'}</button><button class="btn primary" type="button" data-gen>Gerar meu código</button></div>`,
         mount: api => {
           const b = api.body;

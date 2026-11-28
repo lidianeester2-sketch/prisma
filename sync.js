@@ -1,7 +1,7 @@
 /* ============================================================
    PRISMA 2 — sincronização com o Appwrite
    Analogia: o aparelho tem um caderno (localStorage). O Appwrite
-   é o cofre na nuvem. A cada mudança, o Prisma manda só as
+   é o cofre na nuvem. A cada mudança, o Zarpa manda só as
    páginas alteradas pro cofre e pergunta: "o que mudou aí desde
    a última vez?". Se a mesma coisa mudou nos dois lugares, vale
    a versão editada por último.
@@ -105,7 +105,7 @@
       const body = JSON.stringify({ d, late, lateAt: today });
       if (body === lastAvisos) return;
       await upsertRow('fin-avisos', 'fin_avisos', body); lastAvisos = body;
-    } catch (e) { console.warn('Prisma: avisos do financeiro não subiram.', e); }
+    } catch (e) { console.warn('Zarpa: avisos do financeiro não subiram.', e); }
   }
 
   /* cadastra este aparelho para receber avisos do robô (Etapa 3) */
@@ -159,7 +159,7 @@
             if (V.isCipher(doc.data)) {
               if (!V.ready()) return null;                       // trancado e sem a chave: fica para depois
               try { return { id: doc.rid, collection: doc.col, data: await V.decrypt(doc.data), deleted: doc.deleted }; }
-              catch (e) { console.warn('Prisma: não consegui destrancar', doc.rid); return null; }
+              catch (e) { console.warn('Zarpa: não consegui destrancar', doc.rid); return null; }
             }
             let data = {}; try { data = JSON.parse(doc.data); } catch (e) { return null; }
             // financeiro que ainda está aberto na nuvem (de antes do cofre): volta trancado no próximo envio
@@ -184,7 +184,7 @@
       setStatus('ok');
       if (manual) P.toast('Sincronizado.');
     } catch (e) {
-      console.error('Prisma sync:', e);
+      console.error('Zarpa sync:', e);
       setStatus(navigator.onLine ? 'error' : 'offline', explain(e));
       if (manual) P.toast('Não consegui sincronizar: ' + explain(e));
     } finally {
@@ -282,7 +282,7 @@
         P.toast('Este aparelho estava com os dados de outra conta. Eles saíram daqui e continuam guardados na conta da outra pessoa.');
       } else if (!P.ls.get(PULL_KEY + ':' + user.$id)) S.markAllDirty();   // primeiro login: sobe o que já existe aqui
       P.ls.set(OWNER_KEY, user.$id);
-      try { await vaultAfterLogin(pw); } catch (e) { console.error('Prisma cofre:', e); vstate = V.ready() ? 'ready' : 'need-password'; }
+      try { await vaultAfterLogin(pw); } catch (e) { console.error('Zarpa cofre:', e); vstate = V.ready() ? 'ready' : 'need-password'; }
       await now(true);
       P.push?.resubscribe?.();
       setTimeout(() => P.vaultUI?.maybePrompt(true), 900);
@@ -299,7 +299,7 @@
       return true;
     },
     pending: () => S.pendingCount(),
-    // link de convite: abre o Prisma já ligado ao mesmo Appwrite (endpoint e projeto não são segredo)
+    // link de convite: abre o Zarpa já ligado ao mesmo Appwrite (endpoint e projeto não são segredo)
     inviteLink() { const c = cfg(); if (!c) return null; return `${location.origin}${location.pathname}#convite=${btoa(c.endpoint + '|' + c.project)}`; },
     acceptInvite(code) {
       try { const [endpoint, project] = atob(code).split('|'); if (!/^https:\/\/.+\/v1$/.test(endpoint) || !project) return false; if (!cfg()?.project) P.ls.set(CFG_KEY, { endpoint, project }); return true; } catch (e) { return false; }
@@ -356,7 +356,7 @@
       //  e na primeira vez a tela pede a senha duas vezes)
       async unlock(pw) {
         try { await vaultAfterLogin(pw); } catch (e) { return { ok: false, erro: 'Sem conexão. Tente de novo com internet.' }; }
-        return vstate === 'ready' ? { ok: true } : { ok: false, recovery: true, erro: 'Essa senha não abre o cofre. Confira se digitou certo. Se você trocou a senha pelo e-mail, use o código de recuperação ou abra o Prisma no aparelho em que você continua logada.' };
+        return vstate === 'ready' ? { ok: true } : { ok: false, recovery: true, erro: 'Essa senha não abre o cofre. Confira se digitou certo. Se você trocou a senha pelo e-mail, use o código de recuperação ou abra o Zarpa no aparelho em que você continua logada.' };
       },
       exists: async () => { if (vrow) return true; try { vrow = await readVault(); } catch (e) {} return !!vrow; },
       async unlockCode(code) {

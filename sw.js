@@ -7,13 +7,13 @@
      na hora); sem internet, usa o guardado. Ícones: usa o guardado.
    - Ao publicar uma versão nova, mude o número em VERSION.
 ============================================================ */
-const VERSION = 'prisma-v43';
+const VERSION = 'prisma-v48';
 const SHELL = [
   './', './index.html', './manifest.json', './app.css',
-  './config.js', './util.js', './store.js', './views.js', './forms.js',
-  './settings.js', './fin-core.js', './fin.js', './fin-forms.js', './fin-views.js', './fin-plan.js', './fin-report.js', './fin-ai.js', './fin-mirror.js', './onboarding.js', './premium.js', './legal.js', './vault.js', './sync.js', './notify.js', './tour.js', './app.js',
+  './config.js', './util.js', './store.js', './views.js', './worlds.js', './voyage-core.js', './voyage.js', './forms.js',
+  './settings.js', './fin-core.js', './fin.js', './fin-forms.js', './fin-views.js', './fin-plan.js', './fin-report.js', './fin-ai.js', './fin-mirror.js', './fin-debts-core.js', './fin-debts.js', './onboarding.js', './premium.js', './legal.js', './vault.js', './sync.js', './notify.js', './tour.js', './app.js',
   './icon-192.png', './icon-512.png', './favicon-64.png',
-  './apple-touch-icon.png', './notification-icon.png'
+  './apple-touch-icon.png', './notification-icon.png', './icon-maskable-512.png', './zarpa-logo.png'
 ];
 
 self.addEventListener('install', e => {

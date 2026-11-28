@@ -7,7 +7,7 @@
 (function () {
   const KEY = 'prisma2:db';
   const DIRTY_KEY = 'prisma2:dirty';
-  const COLS = ['items', 'tasks', 'notes', 'events', 'habits', 'meta', 'fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc'];
+  const COLS = ['items', 'tasks', 'notes', 'events', 'habits', 'meta', 'fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc', 'fin_acordo', 'fin_comprov', 'fin_conq', 'viagem'];
   let db = {};
   let dirty = new Set();
   const listeners = new Set();
@@ -15,7 +15,7 @@
   const DEFAULT_SETTINGS = {
     id: 'settings',
     name: '',
-    theme: 'prisma',
+    theme: 'zarpa',
     playlist: '',
     semesterEnd: '',
     notify: { enabled: false, daysBefore: [0, 1, 3], classReminder: true, digestHour: '08:00' },
@@ -30,7 +30,7 @@
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) { const parsed = JSON.parse(raw); COLS.forEach(c => (db[c] = parsed[c] || {})); }
-    } catch (e) { console.warn('Prisma: banco local ilegível, começando do zero.', e); }
+    } catch (e) { console.warn('Zarpa: banco local ilegível, começando do zero.', e); }
     try { dirty = new Set(JSON.parse(localStorage.getItem(DIRTY_KEY) || '[]')); } catch (e) { dirty = new Set(); }
     if (!db.meta.settings) seed();
     // garante campos novos em configurações antigas
@@ -114,7 +114,7 @@
     /* ---- backup ---- */
     exportJSON() { return JSON.stringify({ app: 'prisma', version: 2, exportedAt: new Date().toISOString(), db }, null, 1); },
     importJSON(obj) {
-      if (!obj || !obj.db) throw new Error('Arquivo não parece um backup do Prisma 2.');
+      if (!obj || !obj.db) throw new Error('Arquivo não parece um backup do Zarpa 2.');
       db = blank(); COLS.forEach(c => (db[c] = obj.db[c] || {}));
       if (!db.meta.settings) db.meta.settings = { ...DEFAULT_SETTINGS };
       S.markAllDirty(); emit({ col: '*' });

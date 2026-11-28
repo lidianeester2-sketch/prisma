@@ -21,7 +21,7 @@
 
   P.views.privacidade = () => page('Política de Privacidade', `
     <h2>1. Disposições iniciais</h2>
-    <p>A presente Política de Privacidade descreve de que forma o aplicativo Prisma (“Prisma” ou “aplicativo”) coleta, utiliza, armazena, compartilha e protege os dados pessoais de seus usuários (“Usuário”), em conformidade com a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD) e com a Lei nº 12.965/2014 (Marco Civil da Internet).</p>
+    <p>A presente Política de Privacidade descreve de que forma o aplicativo Zarpa (“Zarpa” ou “aplicativo”) coleta, utiliza, armazena, compartilha e protege os dados pessoais de seus usuários (“Usuário”), em conformidade com a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD) e com a Lei nº 12.965/2014 (Marco Civil da Internet).</p>
     <p>O controlador dos dados pessoais é ${who()}${cnpj()} (“Controladora”).</p>
     <h2>2. Dados pessoais coletados</h2>
     <ul>
@@ -71,15 +71,15 @@
 
   P.views.termos = () => page('Termos de Uso', `
     <h2>1. Aceitação</h2>
-    <p>Ao criar uma conta ou utilizar o aplicativo Prisma, o Usuário declara ter lido, compreendido e aceito integralmente estes Termos de Uso e a <a href="#privacidade">Política de Privacidade</a>. Caso não concorde, o Usuário não deverá utilizar o aplicativo.</p>
+    <p>Ao criar uma conta ou utilizar o aplicativo Zarpa, o Usuário declara ter lido, compreendido e aceito integralmente estes Termos de Uso e a <a href="#privacidade">Política de Privacidade</a>. Caso não concorde, o Usuário não deverá utilizar o aplicativo.</p>
     <h2>2. Objeto</h2>
-    <p>O Prisma é um aplicativo de organização pessoal destinado ao planejamento de estudos, projetos, leituras, atividades pessoais e finanças. As informações e os cálculos apresentados são estimativas baseadas exclusivamente nos dados inseridos pelo Usuário e <b>não constituem consultoria financeira, contábil ou jurídica</b>. As decisões tomadas a partir do uso do aplicativo são de responsabilidade exclusiva do Usuário.</p>
+    <p>O Zarpa é um aplicativo de organização pessoal destinado ao planejamento de estudos, projetos, leituras, atividades pessoais e finanças. As informações e os cálculos apresentados são estimativas baseadas exclusivamente nos dados inseridos pelo Usuário e <b>não constituem consultoria financeira, contábil ou jurídica</b>. As decisões tomadas a partir do uso do aplicativo são de responsabilidade exclusiva do Usuário.</p>
     <h2>3. Conta e segurança</h2>
     <p>O Usuário é responsável pela veracidade dos dados de cadastro e pela guarda de sua senha e de seu código de recuperação. Em caso de esquecimento da senha, poderá redefini-la por e-mail; os dados financeiros, porém, somente poderão ser recuperados a partir de um dispositivo com sessão ativa ou do código de recuperação. Na ausência de ambos, esses dados não poderão ser recuperados, inclusive pela Controladora.</p>
     <h2>4. Condutas proibidas</h2>
     <p>É vedado ao Usuário: (i) inserir dados pessoais de terceiros sem autorização; (ii) utilizar o aplicativo para fins ilícitos; (iii) tentar acessar contas, sistemas ou dados de terceiros; e (iv) praticar qualquer ato que comprometa o funcionamento ou a segurança do serviço.</p>
     <h2>5. Propriedade intelectual</h2>
-    <p>A marca, o nome, a identidade visual, os textos e o código-fonte do Prisma são de titularidade de ${who()} e protegidos pela legislação aplicável. O conteúdo inserido pelo Usuário permanece de sua titularidade, sendo utilizado exclusivamente para a prestação do serviço.</p>
+    <p>A marca, o nome, a identidade visual, os textos e o código-fonte do Zarpa são de titularidade de ${who()} e protegidos pela legislação aplicável. O conteúdo inserido pelo Usuário permanece de sua titularidade, sendo utilizado exclusivamente para a prestação do serviço.</p>
     <h2>6. Versão de testes</h2>
     <p>O aplicativo encontra-se em fase de testes e poderá apresentar falhas, instabilidades ou alterações de funcionalidades. Recomenda-se ao Usuário a realização periódica de cópias de segurança por meio da função “Baixar backup”.</p>
     <h2>7. Planos e pagamentos</h2>
@@ -100,7 +100,7 @@
   P.views['excluir-conta'] = () => page('Exclusão de conta e de dados', `
     <p>O Usuário poderá solicitar, a qualquer tempo, a exclusão de sua conta e de <b>todos os dados pessoais</b> a ela vinculados, incluindo estudos, tarefas, anotações, dados financeiros e inscrições de notificação, nos termos do art. 18, VI, da LGPD.</p>
     <h2>Pelo aplicativo</h2>
-    <ol><li>Acesse o Prisma com a conta que deseja excluir.</li><li>Selecione <b>Ajustes → Sua conta → Excluir minha conta</b>.</li><li>Confirme a operação digitando <b>EXCLUIR</b>.</li></ol>
+    <ol><li>Acesse o Zarpa com a conta que deseja excluir.</li><li>Selecione <b>Ajustes → Sua conta → Excluir minha conta</b>.</li><li>Confirme a operação digitando <b>EXCLUIR</b>.</li></ol>
     <p>Os dados são eliminados dos servidores imediatamente e o acesso à conta é encerrado. A operação é irreversível.</p>
     <h2>Sem acesso ao aplicativo</h2>
     <p>O pedido poderá ser enviado para ${mail()}, a partir do endereço de e-mail cadastrado na conta. A exclusão será concluída em até 15 (quinze) dias a contar do recebimento da solicitação.</p>
@@ -127,7 +127,7 @@
         try {
           await P.sync.deleteAccount(n => { btn.textContent = `Apagando… (${n})`; });
           api.close();
-          P.toast('Conta e dados excluídos. Obrigada por ter usado o Prisma.');
+          P.toast('Conta e dados excluídos. Obrigada por ter usado o Zarpa.');
           setTimeout(() => { location.hash = '#boasvindas'; location.reload(); }, 1400);
         } catch (x) { btn.disabled = false; btn.textContent = 'Excluir tudo'; b.querySelector('[data-cancel]').disabled = false; err('Não consegui excluir agora: ' + (x.message || x) + ' Tente de novo.'); }
       };

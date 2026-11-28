@@ -47,7 +47,7 @@
   F.snap = () => C.snapshot(F.state(), P.today());
 
   /* ---------------- gravação com histórico ---------------- */
-  const LABEL = { fin_conta: 'conta', fin_cat: 'categoria', fin_lanc: 'lançamento', fin_rec: 'conta fixa', fin_ciclo: 'ciclo', fin_conc: 'conciliação', meta: 'perfil financeiro' };
+  const LABEL = { fin_conta: 'conta', fin_cat: 'categoria', fin_lanc: 'lançamento', fin_rec: 'conta fixa', fin_ciclo: 'ciclo', fin_conc: 'conciliação', meta: 'perfil financeiro', fin_acordo: 'acordo de dívida', fin_comprov: 'comprovante', fin_conq: 'conquista' };
   F.save = (col, rec, summary) => {
     const before = rec.id ? S.raw()[col]?.[rec.id] : null;
     const saved = S.put(col, rec);
@@ -89,6 +89,7 @@
     });
     F.ensureParcOccurrences(from, to);
     F.ensureInvoices(from, to);
+    F.ensureDebtOccurrences?.(from, to);   // parcelas dos acordos de dívida (fin-debts.js)
   };
   // Fatura de cada cartão (precisa do dia de vencimento): vira conta a pagar com a soma das parcelas
   // que caem nela. O valor é "estimado" até você conferir: compras fora do app não entram sozinhas.
@@ -158,7 +159,7 @@
   // Para ver os dados de novo é preciso entrar com a senha da conta (Ajustes → Sincronização).
   F.forgotPin = async () => {
     P.ls.del(PIN_KEY); unlocked = false; sess.set(false);
-    S.purgeLocal(['fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc']);
+    S.purgeLocal(['fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc', 'fin_acordo', 'fin_comprov', 'fin_conq']);
     try { Object.keys(localStorage).filter(k => k.startsWith('prisma2:lastPull')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     if (P.sync?.user()) await P.sync.signOut();
   };

@@ -24,17 +24,14 @@
   };
   let showPw = false;
 
-  // topo: logo do Prisma + "1/3" com a barrinha de progresso
+  // topo: logo do Zarpa + "1/3" com a barrinha de progresso
   const head = () => `<header class="ob-head">
-      <span class="ob-brand"><img src="icon-192.png" alt="" width="34" height="34"><b>Prisma</b></span>
+      <span class="ob-brand"><img src="icon-192.png" alt="" width="34" height="34"><b class="wordmark">zarpa</b></span>
       <span class="ob-progress" aria-label="Passo ${st.step} de 3"><small>${st.step} / 3</small><i><u style="width:${Math.round(st.step / 3 * 100)}%"></u></i></span>
     </header>`;
   // prisma decorativo: triângulo em tons da cor do app + o feixe de luz virando espectro
-  const prism = `<svg class="ob-prism" viewBox="0 0 400 260" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
-      <defs><linearGradient id="obspec" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".25" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#ff8a3d"/><stop offset=".7" stop-color="#ffd447"/><stop offset=".85" stop-color="#3ddc97"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
-      <path d="M0 150 L190 60 L190 260 L0 260z" class="p1"/><path d="M190 30 L300 260 L80 260z" class="p2"/><path d="M190 30 L300 260 L190 260z" class="p3"/>
-      <path d="M0 140 L176 118" class="beam"/><path d="M226 150 L400 120 L400 190 L232 168z" fill="url(#obspec)" opacity=".55"/>
-    </svg>`;
+  // logo do Zarpa (navio, mar e pôr do sol) no lugar do antigo prisma decorativo
+  const prism = `<img class="ob-logo" src="zarpa-logo.png" alt="Zarpa: organize, planeje, evolua" width="600" height="556">`;
   const fab = (attrs, label) => `<button class="ob-fab" ${attrs} aria-label="${label}">${I.arrow}</button>`;
 
   P.views.boasvindas = () => {
@@ -43,7 +40,7 @@
     if (st.step === 1) body = `
       <form class="ob-step" data-ob="name">
         <h1>Como podemos te chamar?</h1>
-        <p class="ob-sub">Digite seu nome para começar a usar o Prisma.</p>
+        <p class="ob-sub">Digite seu nome para começar a usar o Zarpa.</p>
         <label class="ob-field">${I.user}<input id="ob-name" name="name" autocomplete="given-name" maxlength="40" placeholder="Seu nome" value="${esc(st.name)}" required></label>
         <button class="ob-link" type="button" data-ob-login>Já tenho conta → Entrar</button>
         ${prism}
@@ -52,7 +49,7 @@
     else if (st.step === 2) body = `
       <div class="ob-step">
         <button class="ob-back" type="button" data-ob-back>${I.back} Voltar</button>
-        <h1>Qual seu foco no Prisma?</h1>
+        <h1>Qual seu foco no Zarpa?</h1>
         <p class="ob-sub">Escolha uma ou mais opções para personalizar sua experiência${st.name ? ', ' + esc(st.name) : ''}.</p>
         <div class="ob-list" role="group" aria-label="Foco">${Object.entries(P.FOCUS).map(([k, f]) => `<button type="button" class="ob-row ${st.focus.includes(k) ? 'on' : ''}" data-focus="${k}" aria-pressed="${st.focus.includes(k)}">
             <span class="ob-row-ico">${I[k]}</span><span class="ob-row-txt"><b>${f.label}</b><small>${f.desc}</small></span><span class="ob-box" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('')}</div>
@@ -76,7 +73,7 @@
         : `<div class="notice">A conta ainda não está ligada neste endereço. Você pode começar agora e ligar depois em Ajustes.</div>
         <button class="ob-main" type="button" data-ob-skip>Começar</button>`}
       </div>`;
-    return `<div class="ob2">${head()}${body}<p class="ob-credits">Prisma · Desenvolvido por Lidiane Ester Pereira Florêncio</p></div>`;
+    return `<div class="ob2">${head()}${body}<p class="ob-credits">Zarpa · Desenvolvido por Lidiane Ester Pereira Florêncio</p></div>`;
   };
 
   const finish = () => {
@@ -120,7 +117,7 @@
   const S = P.store;
   let busy = false;
   P.views.entrar = () => `<div class="ob2">
-      <header class="ob-head"><span class="ob-brand"><img src="icon-192.png" alt="" width="34" height="34"><b>Prisma</b></span></header>
+      <header class="ob-head"><span class="ob-brand"><img src="icon-192.png" alt="" width="34" height="34"><b class="wordmark">zarpa</b></span></header>
       <div class="ob-step">
         <h1>Que bom te ver de novo</h1>
         <p class="ob-sub">Entre com o e-mail e a senha da sua conta.</p>
@@ -133,7 +130,7 @@
         <div class="ob-or"><span>ou</span></div>
         <button class="ob-link" type="button" data-new-account>Criar uma conta nova</button>
       </div>
-      <p class="ob-credits">Prisma · Desenvolvido por Lidiane Ester Pereira Florêncio</p></div>`;
+      <p class="ob-credits">Zarpa · Desenvolvido por Lidiane Ester Pereira Florêncio</p></div>`;
   P.mounts.entrar = root => {
     const f = root.querySelector('[data-login]');
     f.onsubmit = async e => {
@@ -156,7 +153,7 @@
   P.forgotPassword = (email = '') => P.sheet({
     title: 'Esqueci a senha', kicker: 'Vou mandar um link para o seu e-mail',
     render: () => `<form class="form"><label class="field"><span class="field-label">E-mail da conta</span><input name="email" type="email" autocomplete="email" value="${P.esc(email)}" required></label>
-      <p class="hint">Abra o link no mesmo aparelho em que o Prisma está instalado e crie uma senha nova. Seus estudos e projetos voltam na hora; o financeiro destranca sozinho quando você abrir o Prisma num aparelho em que ainda está logada (ou com o código de recuperação).</p>
+      <p class="hint">Abra o link no mesmo aparelho em que o Zarpa está instalado e crie uma senha nova. Seus estudos e projetos voltam na hora; o financeiro destranca sozinho quando você abrir o Zarpa num aparelho em que ainda está logada (ou com o código de recuperação).</p>
       <p class="form-error" hidden></p><div class="form-actions"><button class="btn primary" type="submit">Mandar o link</button></div></form>`,
     mount: api => {
       api.body.querySelector('form').onsubmit = async e => {
@@ -173,7 +170,7 @@
     if (!userId || !secret) return false;
     history.replaceState(null, '', location.pathname + location.hash);
     setTimeout(() => P.sheet({
-      title: 'Criar senha nova', kicker: 'Prisma', keep: true,
+      title: 'Criar senha nova', kicker: 'Zarpa', keep: true,
       render: () => `<form class="form"><label class="field"><span class="field-label">Senha nova (8 ou mais caracteres)</span><input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
         <label class="field"><span class="field-label">Digite de novo</span><input name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
         <p class="form-error" hidden></p><div class="form-actions"><button class="btn primary" type="submit">Salvar senha nova</button></div></form>`,

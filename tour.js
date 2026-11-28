@@ -13,10 +13,9 @@
     const name = (S.settings().name || '').split(' ')[0];
     const fin = P.space() === 'fin';
     const list = [
-      { title: `Oi${name ? ', ' + P.esc(name) : ''}!`, text: 'Vou te mostrar o básico do Prisma. Leva 30 segundos.' },
-      { sel: ['.tabbar .fab', '.sidebar .new-btn'], title: fin ? 'Lançar' : 'Adicionar', text: fin ? 'Toque aqui para lançar um gasto ou uma receita. Dá para escrever do seu jeito: “gastei 23,90 de uber no pix”.' : 'Toque aqui para criar uma tarefa, prova, aula ou anotação. Pode escrever do seu jeito: “prova de semiótica sexta”.' },
-      P.hasFin() && P.hasPrisma() ? { sel: ['.mobile-top .space-switch', '.sidebar .space-switch'], title: 'Estudos e Finanças', text: 'Troque entre os dois espaços aqui. Cada um tem as próprias telas.' } : null,
-      { sel: ['.tabbar', '.sidebar .nav-list:not([hidden])'], title: 'Suas telas', text: fin ? 'Painel, Orçamento, Lançamentos e Relatório ficam aqui embaixo.' : 'Hoje, Agenda, Pastas e Notas ficam aqui. Hoje mostra o que importa agora.' },
+      { title: `Oi${name ? ', ' + P.esc(name) : ''}!`, text: 'Vou te mostrar o básico do Zarpa. Leva 30 segundos.' },
+      { sel: ['.fab', '.sidebar .new-btn'], title: fin ? 'Lançar' : 'Adicionar', text: fin ? 'Toque aqui para lançar um gasto ou uma receita. Dá para escrever do seu jeito: “gastei 23,90 de uber no pix”.' : 'Toque aqui para criar uma tarefa, prova, aula ou anotação. Pode escrever do seu jeito: “prova de semiótica sexta”.' },
+      { sel: ['.tabbar', '.sidebar #nav-main'], title: 'Painel e mundos', text: 'O Painel geral junta tudo: o que fazer primeiro e a sua semana. Cada mundo (Estudos, Financeiro, Projetos, Leitura e Vida pessoal) tem a própria página.' },
       P.hasFin() ? { sel: ['#ai-fab'], title: 'Assistente', text: 'Pergunte “posso gastar 200?” ou peça para lançar algo. Ele só sugere: nada é salvo sem você confirmar.' } : null,
       { sel: ['.mobile-top [data-nav="ajustes"]', '.sidebar [data-nav="ajustes"]'], title: 'Ajustes', text: 'Ative as notificações por aqui, escolha o tema e o tamanho do texto.' },
       { title: 'Tudo pronto', text: 'Se quiser rever estas dicas, é só ir em Ajustes → Aparência → Ver o tutorial.' }
@@ -62,7 +61,7 @@
       if (root || document.body.classList.contains('onboarding')) return;
       window.scrollTo(0, 0);
       list = steps(); i = 0;
-      root = document.createElement('div'); root.className = 'tour'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Tutorial do Prisma');
+      root = document.createElement('div'); root.className = 'tour'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Tutorial do Zarpa');
       root.innerHTML = '<div class="tour-hole"></div><div class="tour-tip"></div>';
       document.body.appendChild(root);
       document.querySelectorAll('body > :not(.tour):not(script)').forEach(el => { if (!el.inert) { el.inert = true; el.dataset.tourInert = '1'; } });

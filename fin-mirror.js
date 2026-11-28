@@ -125,7 +125,7 @@
     const c0 = info(), inM = v => (Number.isInteger(v) ? (v / 100).toFixed(2).replace('.', ',') : '');
     P.sheet({ title: 'Conferir com o banco', kicker: card.name,
       render: () => `<form class="form">
-        <p class="hint">Abra o app do banco e copie os valores de hoje. O Prisma guarda a diferença como “compras fora do app”; o que você lançar depois continua somando.</p>
+        <p class="hint">Abra o app do banco e copie os valores de hoje. O Zarpa guarda a diferença como “compras fora do app”; o que você lançar depois continua somando.</p>
         <label class="field"><span class="field-label">Fatura atual (${ym(c0.openMonth)}) no banco</span><input name="fatura" inputmode="decimal" class="money-input" value="${inM(c0.openAmount)}" placeholder="0,00"><span class="hint">No app agora: ${M(c0.openAmount)}</span></label>
         ${card.dueDay ? '' : '<label class="field"><span class="field-label">Dia do vencimento</span><input name="dueDay" type="number" min="1" max="31" placeholder="ex.: 10" required><span class="hint">Precisa dele para a fatura virar conta a pagar.</span></label>'}
         <div class="row-fields">
