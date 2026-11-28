@@ -49,32 +49,34 @@
 
   /* ---------------- cenas desenhadas ---------------- */
   const SKY = { pordosol: ['var(--sc-sky1)', 'var(--sc-sky2)'], dia: ['var(--sc-day1)', 'var(--sc-day2)'], cinza: ['var(--sc-fog1)', 'var(--sc-fog2)'] };
-  Y.scene = (kind, stage, { pop = 0, w = 320, h = 190 } = {}) => {
+  Y.scene = (kind, stage, { pop = 0, w = 320, h = 190, look = null } = {}) => {
+    const A = P.art;
     const sky = kind === 'neblina' ? SKY.cinza : kind === 'cais' || kind === 'porto' ? SKY.dia : SKY.pordosol;
     const id = 'sc' + Math.random().toString(36).slice(2, 7);
-    const shipAt = { cais: [150, 132, 0], areia: [150, 128, -10], porto: [170, 136, 0], neblina: [150, 134, 0], trave: [120, 136, 0], chegou: [128, 136, 0], mar: [150, 136, 0], ilha: [118, 136, 0] }[kind] || [150, 136, 0];
-    const island = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="8" rx="56" ry="18" style="fill:var(--sc-sand)"/><ellipse cx="0" cy="3" rx="38" ry="13" style="fill:var(--sc-green)"/><path d="M6 0 C 6 -18, 10 -30, 14 -36" stroke="#7a5230" stroke-width="4" fill="none"/><path d="M14 -36 c-14 -2 -22 6 -24 10 M14 -36 c12 -6 22 0 24 6 M14 -36 c-4 -10 -14 -12 -20 -10 M14 -36 c8 -10 18 -8 22 -4" style="stroke:var(--sc-green2)" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+    const shipAt = { cais: [158, 140, 0], areia: [150, 134, -9], porto: [178, 142, 0], neblina: [150, 140, 0], trave: [118, 142, 0], chegou: [118, 142, 0], mar: [140, 142, 0], ilha: [118, 142, 0] }[kind] || [150, 142, 0];
     const extra = {
-      cais: '<g fill="#8a5a36"><rect x="20" y="128" width="110" height="9" rx="2"/><rect x="34" y="128" width="6" height="40"/><rect x="74" y="128" width="6" height="40"/><rect x="114" y="128" width="6" height="40"/></g><path d="M120 128 q14 -4 30 4" stroke="#5a3a20" stroke-width="2" fill="none"/>',
-      areia: '<ellipse cx="160" cy="150" rx="110" ry="16" style="fill:var(--sc-sand2)"/><ellipse cx="160" cy="146" rx="70" ry="9" style="fill:var(--sc-sand3)"/>',
-      porto: '<g><rect x="20" y="96" width="34" height="36" fill="#f3e3c8"/><path d="M16 98 l21 -16 l21 16z" fill="#c9512b"/><rect x="60" y="104" width="28" height="28" fill="#fbeee3"/><path d="M56 106 l18 -13 l18 13z" fill="#16535d"/><rect x="0" y="130" width="110" height="8" fill="#8a5a36"/></g>',
-      trave: island(270, 128, .8),
-      chegou: island(236, 126, 1.1) + '<g fill="#f6b25a"><path d="M60 40 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z"/><path d="M290 30 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z"/></g>',
-      ilha: island(236, 126, 1.1),
-      mar: '<g opacity=".8"><rect x="250" y="102" width="10" height="34" fill="#fbeee3"/><path d="M246 104 l9 -14 l9 14z" fill="#ee6a45"/><circle cx="255" cy="96" r="3" fill="#ffe27a"/></g>'
+      cais: '<g style="fill:var(--sc-trunk)"><rect x="14" y="132" width="116" height="8" rx="2"/><rect x="28" y="132" width="6" height="40" rx="2"/><rect x="70" y="132" width="6" height="40" rx="2"/><rect x="112" y="132" width="6" height="40" rx="2"/></g><path d="M124 134 q14 -6 30 4" fill="none" style="stroke:var(--sc-trunk)" stroke-width="2"/>',
+      areia: '<path d="M30 168 C 80 140, 230 138, 296 168 Z" style="fill:var(--sc-sand2)"/><path d="M80 158 C 120 146, 200 146, 240 158 Z" style="fill:var(--sc-sand3)"/>',
+      porto: '<g><rect x="18" y="98" width="36" height="38" rx="2" style="fill:var(--sc-cabin)"/><path d="M13 100 l23 -17 l23 17z" style="fill:var(--sc-flag)"/><rect x="31" y="116" width="10" height="20" rx="2" style="fill:var(--sc-trunk)"/><rect x="62" y="106" width="30" height="30" rx="2" style="fill:var(--sc-sail)"/><path d="M58 108 l19 -14 l19 14z" style="fill:var(--sc-w3)"/><rect x="70" y="114" width="8" height="7" rx="1" style="fill:var(--sc-window)"/><rect x="0" y="134" width="116" height="8" rx="2" style="fill:var(--sc-trunk)"/></g>',
+      trave: A.island(272, 138, .82),
+      chegou: A.island(240, 136, 1.15) + '<g style="fill:var(--sc-gold)"><path d="M60 46 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z"/><path d="M290 28 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z"/><path d="M196 30 l2 -4 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2z"/></g>',
+      ilha: A.island(240, 136, 1.15),
+      mar: '<g opacity=".85"><path d="M252 136 L256 100 L266 100 L270 136 Z" style="fill:var(--sc-sail)"/><rect x="253" y="110" width="16" height="5" style="fill:var(--sc-flag)"/><rect x="254" y="122" width="15" height="5" style="fill:var(--sc-flag)"/><path d="M251 100 h20 l-10 -10 z" style="fill:var(--sc-w3)"/><circle cx="261" cy="96" r="5" style="fill:var(--sc-gold)" opacity=".35"/></g>'
     }[kind] || '';
-    const fog = kind === 'neblina' ? '<g fill="#ffffff" opacity=".72"><ellipse cx="70" cy="118" rx="90" ry="20"/><ellipse cx="250" cy="110" rx="110" ry="22"/><ellipse cx="170" cy="150" rx="150" ry="18"/></g>' : '';
+    const fog = kind === 'neblina' ? '<g fill="#ffffff" opacity=".72"><ellipse cx="70" cy="122" rx="90" ry="20"/><ellipse cx="250" cy="112" rx="110" ry="22"/><ellipse cx="170" cy="156" rx="150" ry="18"/></g>' : '';
     const [sx, sy, rot] = shipAt;
+    const sea = A.sea(w, h, 132, { amp: 5, span: .55 });
     return `<svg class="voy-sc sc-${kind}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
       <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${sky[0]}"/><stop offset="1" style="stop-color:${sky[1]}"/></linearGradient></defs>
       <rect width="${w}" height="${h}" fill="url(#${id})"/>
-      ${kind === 'neblina' ? '' : '<circle cx="230" cy="92" r="40" style="fill:var(--sc-sun)" opacity=".92"/>'}
-      ${['cais', 'porto'].includes(kind) ? '' : '<path d="M60 40 q8 -7 16 0 q8 -7 16 0" style="stroke:var(--sc-ink)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>'}
-      <path d="M0 132 C 60 118, 120 140, 190 128 S 280 116, 320 124 L 320 190 L 0 190 Z" style="fill:var(--sc-w1)"/>
-      ${extra}
-      <g transform="translate(${sx} ${sy}) rotate(${rot}) scale(1.05)">${Y.shipSVG(stage, { pop })}</g>
-      <path d="M0 152 C 70 140, 140 160, 210 148 S 290 140, 320 146 L 320 190 L 0 190 Z" style="fill:var(--sc-w2)"/>
-      <path d="M0 172 C 80 162, 160 180, 240 170 S 300 166, 320 168 L 320 190 L 0 190 Z" style="fill:var(--sc-w3)"/>
+      ${kind === 'neblina' ? '' : A.sun(kind === 'chegou' || kind === 'ilha' ? 196 : 232, 112, 42)}
+      ${kind === 'neblina' ? '' : A.cloud(70, 44, .9, .8) + A.cloud(262, 30, .7, .7)}
+      ${['cais', 'porto', 'neblina'].includes(kind) ? '' : A.birds(110, 56, .8)}
+      ${['trave', 'chegou', 'ilha', 'mar'].includes(kind) ? extra : ''}
+      ${sea}
+      ${['trave', 'chegou', 'ilha', 'mar'].includes(kind) ? '' : extra}
+      <g transform="translate(${sx} ${sy}) rotate(${rot}) scale(1.05)">${Y.shipSVG(stage, { pop, look })}</g>
+      <path d="${A.wave(0, w, 170, 4, 120, 2.4, h)}" style="fill:var(--sc-w3)"/>
       ${fog}
     </svg>`;
   };
@@ -99,7 +101,7 @@
     const nextPct = V.PORTS.find(p => p > a.pct), nextName = nextPct === 100 ? v.dest : nextPct ? v.ports[V.PORTS.indexOf(nextPct)] : null;
     P.sheet({ title: isle ? `${v.dest}!` : 'Terra à vista!', kicker: isle ? 'viagem completa' : `${a.pct}% da viagem · ${esc(v.ports[a.i])}`,
       render: () => `<div class="arrive-sh ${isle ? 'isle' : ''}">
-        <div class="arrive-scene">${Y.scene(isle ? 'chegou' : 'mar', stage, { pop: stage })}</div>
+        <div class="arrive-scene">${Y.scene(isle ? 'chegou' : 'mar', stage, { pop: stage, look: Y.look(v) })}</div>
         <p class="arrive-msg">${esc(msg)}</p>
         <div class="arrive-part"><span aria-hidden="true">✦</span> O barco ganhou <b>${Y.PARTS[stage]}</b></div>
         <div class="arrive-stats"><div><b>${done}</b><span>cargas entregues</span></div><div><b>${(v.reached || []).filter(p => p < 100).length} de 4</b><span>portos</span></div><div><b>${nextName ? esc(nextName) : '🏝️'}</b><span>${nextName ? 'próxima parada' : 'destino alcançado'}</span></div></div>
@@ -115,7 +117,7 @@
     const e = Y.ending(v.finalPct || 0);
     P.sheet({ title: e.t, kicker: `viagem ${v.n} · rumo à ${esc(v.dest)}`,
       render: () => `<div class="arrive-sh end-${e.k}">
-        <div class="arrive-scene">${Y.scene(e.k, v.finalStage || 0)}</div>
+        <div class="arrive-scene">${Y.scene(e.k, v.finalStage || 0, { look: Y.look(v) })}</div>
         <p class="arrive-msg">${esc(e.m)}</p>
         <div class="arrive-stats"><div><b>${v.finalPct || 0}%</b><span>da viagem</span></div><div><b>${v.finalDone || 0}</b><span>cargas entregues</span></div><div><b>${(v.reached || []).filter(p => p < 100).length} de 4</b><span>portos</span></div></div>
         <p class="calm small" style="text-align:center">O navio foi para o Estaleiro, com o diário de bordo desta viagem.</p>
@@ -161,12 +163,13 @@
     const card = v => {
       const active = v.status === 'ativa', pct = active ? Math.floor(v.best || 0) : (v.finalPct || 0), e = Y.ending(pct);
       return `<button type="button" class="ship-card ${active ? 'active' : ''}" data-voy="${v.id}">
-        <span class="ship-sc">${Y.scene(active ? 'mar' : e.k, active ? (v.stage || 0) : (v.finalStage || 0))}</span>
+        <span class="ship-sc">${Y.scene(active ? 'mar' : e.k, active ? (v.stage || 0) : (v.finalStage || 0), { look: Y.look(v) })}</span>
         <span class="ship-info"><span class="ship-n">Viagem ${v.n}${active ? ' · <b>em viagem</b>' : ''}</span><b class="ship-dest">${esc(v.dest)}</b>
         <span class="ship-state">${active ? `${pct}% até agora` : `${e.t} · ${pct}%`}</span><span class="ship-dates">${dBR(v.start)} a ${dBR(v.end)}</span>
         <span class="voy-bar"><i style="width:${pct}%"></i></span></span></button>`;
     };
     return `<header class="page-head world-head w-yard"><span class="head-date"><span aria-hidden="true">⚓</span> sua frota</span><h1>Estaleiro</h1><p class="lede big">${all.length ? `${all.length} viage${all.length === 1 ? 'm' : 'ns'} · ${islands} ilha${islands === 1 ? '' : 's'} alcançada${islands === 1 ? '' : 's'} · ${cargas} cargas entregues` : 'Cada viagem deixa um navio aqui.'}</p></header>
+      ${Y.active() ? `<div class="yard-actions"><button class="btn primary small" type="button" data-act="voyShip">🎨 Enfeitar o navio</button></div>` : ''}
       ${all.length ? `<div class="ship-grid">${all.map(card).join('')}</div>`
         : `<div class="empty"><strong>O estaleiro está vazio.</strong><span>Zarpe sua primeira viagem: quando ela terminar, o navio fica guardado aqui, com o diário de bordo.</span><button class="btn primary small" type="button" data-act="voyPlan">Planejar a viagem ⛵</button></div>`}`;
   };

@@ -236,11 +236,7 @@
     const dateTxt = `${P.DOW_LONG[now.getDay()]}, ${now.getDate()} de ${P.MONTHS[now.getMonth()]}`;
     return `
     <header class="page-head hello ${cab ? 'voy-head' : ''}">
-      <svg class="head-scene" viewBox="0 0 520 170" aria-hidden="true"><circle cx="352" cy="112" r="62" style="fill:var(--sc-sun)"/><circle cx="352" cy="112" r="62" fill="url(#hs-sun)"/>
-        <defs><linearGradient id="hs-sun" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6a15b" stop-opacity=".0"/><stop offset="1" stop-color="#f6a15b" stop-opacity=".55"/></linearGradient></defs>
-        <path d="M120 60 q10 -9 20 0 q10 -9 20 0" style="stroke:var(--sc-ink)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M172 40 q8 -7 16 0 q8 -7 16 0" style="stroke:var(--sc-ink)" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M0 170 C 90 150, 160 112, 260 128 S 420 96, 520 104 L 520 170 Z" style="fill:var(--sc-w1)" opacity=".55"/>
-        <path d="M60 170 C 170 150, 250 138, 340 146 S 470 122, 520 128 L 520 170 Z" style="fill:var(--sc-w2)"/></svg>
+      ${P.art.head()}
       <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1><p class="lede big">${lede}</p>${P.phrase ? `<p class="hello-quip">“${esc(P.phrase())}”</p>` : ''}
       <a class="head-helm" href="#ajustes" aria-label="Ajustes">${P.IC.helm}</a></header>
     ${cab ? cab.card : ''}

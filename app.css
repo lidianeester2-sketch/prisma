@@ -2632,3 +2632,81 @@ button.ev:hover span:last-child { text-decoration: underline; }
 #mobile-title .mt-nick { display: block; font-size: 11.5px; font-weight: 600; opacity: .82; line-height: 1.2; text-transform: lowercase; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .more-nick { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
 .more-ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+/* ============================================================
+   v55 — ilustrações novas (fecha a entrega 3): cartão da viagem
+   com faixa de rota, mar em camadas, navio enfeitável, Kraken.
+============================================================ */
+:root { --sc-foam: #ffffff; --sc-cloud2: #ffffff; --sc-trunk: #8a5a36; --sc-kraken: #5b3f6e; --sc-cabin: #f3e3c8; --sc-window: #7fb6d8; --sc-strip1: #e9f6f3; --sc-strip2: #cbe7e2; }
+[data-theme="zarpa"][data-mood="pordosol"] { --sc-foam: #fff3e3; --sc-cloud2: #fff1e2; --sc-trunk: #6b4630; --sc-kraken: #4a2e2a; --sc-cabin: #f6dcc0; --sc-window: #f0a12f; --sc-strip1: #ffe8d2; --sc-strip2: #fbc9a2; }
+[data-theme="zarpa"][data-mood="noite"] { --sc-foam: #f3ead6; --sc-cloud2: #2e3a55; --sc-trunk: #6a5232; --sc-kraken: #3d2c55; --sc-cabin: #2a3650; --sc-window: #e3b65a; --sc-strip1: #16213a; --sc-strip2: #22304f; }
+[data-theme="zarpa"][data-mood="altomar"] { --sc-foam: #ffffff; --sc-cloud2: #ffffff; --sc-trunk: #7a5230; --sc-kraken: #3c2f6b; --sc-cabin: #eef4f8; --sc-window: #f7c948; --sc-strip1: #e6f3fb; --sc-strip2: #bfdff2; }
+[data-theme="zarpa"][data-mood="pergaminho"] { --sc-foam: #f8efda; --sc-cloud2: #f6ead0; --sc-trunk: #5a3b22; --sc-kraken: #4a3a2a; --sc-cabin: #ead8ac; --sc-window: #b8862f; --sc-strip1: #f3e5c4; --sc-strip2: #e3cf9f; }
+
+.voy-card.v2 { padding: 0; }
+.voy-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 48%); gap: 20px; padding: 20px 22px 16px; align-items: center; }
+.voy-card.v2 .voy-l { display: grid; gap: 6px; padding: 0; min-width: 0; }
+.voy-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.voy-card.v2 .voy-title { color: var(--text); font-size: 15px; font-weight: 700; }
+.voy-card.v2 .voy-title svg { color: var(--accent); }
+.voy-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; --bc: var(--ok);
+  background: color-mix(in srgb, var(--bc) 14%, var(--surface)); color: color-mix(in srgb, var(--bc) 62%, var(--text)); }
+.voy-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--bc); }
+.voy-badge.st-tormenta { --bc: var(--warn); } .voy-badge.st-fim { --bc: var(--muted); } .voy-badge.st-ilha { --bc: var(--sc-gold); }
+.voy-card.v2 .voy-dest { font: 800 24px/1.2 var(--f-display); letter-spacing: -.01em; margin: 2px 0 0; color: var(--text); }
+.voy-info { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.voy-info .vi { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.voy-info .vi + .vi { border-left: 1px solid var(--line-2); padding-left: 16px; }
+.voy-info .vi-ic svg { width: 20px; height: 20px; color: var(--accent); flex: none; display: block; }
+.voy-info b { color: var(--text); }
+.voy-strip-wrap { border-radius: 20px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px rgba(20, 66, 75, .08); line-height: 0; }
+.voy-strip { display: block; width: 100%; height: auto; aspect-ratio: 340 / 124; stroke: none; }
+.voy-details { display: flex; align-items: center; gap: 12px; width: calc(100% - 28px); margin: 2px 14px 14px; padding: 12px 16px; border: 0; border-radius: 18px; cursor: pointer;
+  background: linear-gradient(100deg, var(--ink), color-mix(in srgb, var(--ink) 78%, var(--sc-w2))); color: var(--on-ink); font: 800 15px var(--f-display); position: relative; overflow: hidden; }
+.voy-details::after { content: ""; position: absolute; right: 40px; bottom: -10px; width: 180px; height: 26px; border-radius: 50%; background: var(--sc-w2); opacity: .3; }
+.voy-details .vd-ic svg { width: 26px; height: 26px; fill: none; stroke: var(--sc-gold); stroke-width: 1.8; display: block; }
+.voy-details .vd-ic svg path { fill: var(--sc-gold); fill-opacity: .25; }
+.voy-details .vd-t { flex: 1; text-align: left; position: relative; z-index: 1; }
+.voy-details .vd-chev svg { width: 18px; height: 18px; display: block; transition: transform .25s; }
+.voy-details[aria-expanded="true"] .vd-chev svg { transform: rotate(90deg); }
+.voy-details:focus-visible { outline: 3px solid var(--sc-gold); outline-offset: 2px; }
+.voy-card.v2 > .voy-next { margin: 0 22px 12px; }
+.voy-map, .voy-strip, .head-scene, .voy-sc, .ship-prev svg { stroke: none; }
+.kraken { animation: kraken-bob 3.2s ease-in-out infinite; transform-box: fill-box; }
+@keyframes kraken-bob { 50% { translate: 0 3px; } }
+@media (prefers-reduced-motion: reduce) { .kraken { animation: none; } }
+.yard-actions { display: flex; justify-content: flex-end; margin: -4px 0 12px; }
+.prem-tag { font-size: 11.5px; font-weight: 700; color: color-mix(in srgb, var(--sc-gold) 55%, var(--text)); margin-left: 6px; }
+.ship-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: start; }
+.ship-prev { border-radius: 20px; padding: 14px; background: linear-gradient(180deg, var(--sc-strip1), var(--sc-strip2)); display: grid; gap: 8px; position: sticky; top: 0; }
+.ship-prev svg { width: 100%; height: auto; max-height: 220px; }
+.ship-sw, .ship-ex { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw-b { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 99px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); font: 600 13.5px var(--f-body); cursor: pointer; }
+.sw-b i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.sw-b.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); font-weight: 800; }
+.ship-ex .chip[disabled] { opacity: .75; cursor: not-allowed; }
+@media (max-width: 900px) { .voy-body { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .voy-body { padding: 16px 16px 12px; gap: 12px; }
+  .voy-card.v2 .voy-dest { font-size: 21px; }
+  .voy-card.v2 .voy-pctrow b { font-size: 38px !important; }
+  .voy-card.v2 .voy-bar { height: 10px; }
+  .voy-info { font-size: 13px; gap: 6px 12px; }
+  .voy-info .vi + .vi { padding-left: 12px; }
+  .voy-strip-wrap { border-radius: 16px; }
+  .voy-more .voy-map-wrap { display: none; }
+  .voy-card.v2 > .voy-next { margin: 0 16px 12px; }
+  .ship-edit { grid-template-columns: 1fr; }
+  .ship-prev { position: static; }
+  [data-theme="zarpa"] .page-head.hello .head-scene { width: calc(100% + 0px); left: 0; right: 0; bottom: 0; }
+  [data-theme="zarpa"] .page-head.hello .head-scene .hs-birds { stroke: #fbeee3 !important; opacity: .8; }
+}
+@media (min-width: 701px) { .head-scene { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 80%, transparent 100%); } }
+.ship-edit .field { margin-bottom: 14px; }
+@media (max-width: 700px) {
+  [data-theme="zarpa"] .page-head.hello .head-scene { bottom: 42px; }
+  [data-theme="zarpa"] .page-head.hello .head-scene .hs-birds { display: none; }
+  [data-theme="zarpa"] .page-head.hello .hello-quip { max-width: 62%; }
+  .voy-info { flex-direction: column; gap: 6px; }
+  .voy-info .vi + .vi { border-left: 0; padding-left: 0; }
+}
