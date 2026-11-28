@@ -169,8 +169,8 @@
     const today = P.today();
     return `<div class="wk-cols">${Array.from({ length: 7 }, (_, i) => {
       const iso = P.addDays(today, i), d = P.parse(iso), list = P.dayEntries(iso, area);
-      return `<div class="wk-col ${i === 0 ? 'today' : ''} ${list.length ? '' : 'free'}"><div class="wk-h">${P.DOW[d.getDay()]} ${d.getDate()}${i === 0 ? '<small>hoje</small>' : ''}</div>
-        ${list.map(e => `<${e.act ? 'button type="button"' : 'div'} class="blk b-${e.k}" ${e.act ? `data-act="${e.act}"` : ''} ${e.id ? `data-id="${e.id}"` : ''}>${e.time ? `<b>${esc(e.time)}</b> ` : ''}${KLABEL[e.k] ? `<b>${KLABEL[e.k].toUpperCase()}</b> ` : ''}${esc(e.label)}</${e.act ? 'button' : 'div'}>`).join('') || '<span class="calm">—</span>'}</div>`;
+      return `<div class="wk-col ${i === 0 ? 'today' : ''} ${list.length ? '' : 'free'}"><div class="wk-h">${P.DOW[d.getDay()]} ${d.getDate()}${i === 0 ? '<small>hoje</small>' : ''}</div><div class="wk-blks">
+        ${list.map(e => `<${e.act ? 'button type="button"' : 'div'} class="blk b-${e.k}" ${e.act ? `data-act="${e.act}"` : ''} ${e.id ? `data-id="${e.id}"` : ''}>${e.time ? `<b>${esc(e.time)}</b> ` : ''}${KLABEL[e.k] ? `<b>${KLABEL[e.k].toUpperCase()}</b> ` : ''}${esc(e.label)}</${e.act ? 'button' : 'div'}>`).join('') || '<span class="calm">—</span>'}</div></div>`;
     }).join('')}</div>`;
   };
 
@@ -231,7 +231,7 @@
     const lede = urgent ? `${urgent} coisa${urgent > 1 ? 's' : ''} pede${urgent > 1 ? 'm' : ''} sua atenção hoje. Comece pela primeira.` : pri.length ? 'Nada vence hoje. Dá para adiantar o que vem aí.' : 'Nada urgente nos próximos 3 dias. Que paz.';
     const worlds = P.worldsOn();
     const cab = P.voy?.cabin();   // modo viagem: mapa, barco e clima
-    const side = [cab?.side || '', nowCard(), S.all('habits').length ? P.habitsBlock() : ''].filter(Boolean).join('');
+    const side = [nowCard(), S.all('habits').length ? P.habitsBlock() : '', cab?.side || ''].filter(Boolean).join('');
     const dateTxt = `${P.DOW_LONG[now.getDay()]}, ${now.getDate()} de ${P.MONTHS[now.getMonth()]}`;
     return `
     <header class="page-head hello ${cab ? 'voy-head' : ''}">
@@ -240,7 +240,7 @@
         <path d="M120 60 q10 -9 20 0 q10 -9 20 0" stroke="#14424b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M172 40 q8 -7 16 0 q8 -7 16 0" stroke="#14424b" stroke-width="3" fill="none" stroke-linecap="round"/>
         <path d="M0 170 C 90 150, 160 112, 260 128 S 420 96, 520 104 L 520 170 Z" fill="#5fb3a8" opacity=".55"/>
         <path d="M60 170 C 170 150, 250 138, 340 146 S 470 122, 520 128 L 520 170 Z" fill="#2e8a86"/></svg>
-      <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1><p class="lede big">${lede}</p>
+      <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1><p class="lede big">${lede}</p>${P.phrase ? `<p class="hello-quip">“${esc(P.phrase())}”</p>` : ''}
       <a class="head-helm" href="#ajustes" aria-label="Ajustes">${P.IC.helm}</a></header>
     ${cab ? cab.card : ''}
     <div class="pg-grid ${side ? '' : 'solo'}">${priBlock(pri)}${side ? `<div class="pg-side">${side}</div>` : ''}</div>

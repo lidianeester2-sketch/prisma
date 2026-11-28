@@ -76,6 +76,7 @@
     document.body.classList.toggle('legal-page', legal);
     if (to.startsWith('fin')) spaceNow = 'fin'; else if (to !== 'ajustes') spaceNow = 'prisma';
     route = to;
+    document.body.dataset.route = to;
     document.body.dataset.space = P.space();
     document.body.classList.toggle('onboarding', to === 'boasvindas' || to === 'entrar' || (legal && !S.settings().onboarded));
     document.body.classList.toggle('on-ai', to === 'fin-assistente');
@@ -90,7 +91,8 @@
     P.$$('.space-switch [data-s]').forEach(b => { const on = b.dataset.s === P.space(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     P.$$('.areas-label').forEach(el => { el.textContent = P.areasShort(); });
     document.title = to === 'painel' ? 'Zarpa' : to === 'fin' ? 'Financeiro+' : `${ROUTES[to]} · ${P.space() === 'fin' ? 'Financeiro+' : 'Zarpa'}`;
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eef0fa';
+    // cor da barra do celular acompanha o topo colorido de cada tela
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { const top = getComputedStyle(document.body).getPropertyValue('--top-bg').trim(); tc.content = (innerWidth <= 700 && top) || getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eef0fa'; }
     P.render();
     window.scrollTo(0, 0);
     // entrada suave da tela nova (só ao trocar de tela, não a cada atualização)

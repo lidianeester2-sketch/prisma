@@ -136,6 +136,7 @@
     const open = !!P.ls.get('prisma2:voyOpen', false);
     const scene = `<svg class="voy-scene" viewBox="0 0 300 150" aria-hidden="true">
         <g fill="#f6c9a8" opacity=".7"><ellipse cx="62" cy="58" rx="34" ry="10"/><ellipse cx="80" cy="50" rx="20" ry="11"/><ellipse cx="240" cy="44" rx="30" ry="9"/><ellipse cx="256" cy="37" rx="16" ry="9"/></g>
+        <circle cx="196" cy="92" r="44" fill="#f37a4c" opacity=".9"/><circle cx="196" cy="92" r="44" fill="#f6a15b" opacity=".35"/>
         <g transform="translate(160 104) scale(1.35)">${P_.shipSVG(voy.stage || 0)}</g>
         <path d="M0 150 C 50 118, 100 120, 150 128 S 250 112, 300 118 L 300 150 Z" fill="#5fb3a8" opacity=".6"/>
         <path d="M40 150 C 90 130, 150 134, 200 140 S 270 128, 300 132 L 300 150 Z" fill="#2e8a86"/></svg>`;

@@ -2094,3 +2094,178 @@ button.ev:hover span:last-child { text-decoration: underline; }
 .head-scene, .voy-scene { stroke: none; } .head-scene path[stroke] { stroke: #14424b; }
 .ch-count { white-space: nowrap; }
 @media (max-width: 700px) { .head-scene { display: none; } .card-head .h-sub { display: block; margin: 2px 0 0; } }
+
+/* ============================================================
+   v49 — celular mais compacto e organizado
+   (uma coluna, letras menores, cartões mais baixos)
+============================================================ */
+@media (max-width: 860px) {
+  .pg-grid, .pg-grid.w2 { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
+}
+@media (max-width: 700px) {
+  main { padding-left: 14px; padding-right: 14px; }
+  .card { padding: 14px; margin-bottom: 12px; border-radius: 18px !important; }
+  .page-head { margin-bottom: 14px; gap: 4px; }
+  h1, .hello h1, .page-head h1 { font-size: 25px !important; line-height: 1.15; }
+  .lede.big, .lede { font-size: 14.5px; }
+  .head-date { font-size: 12.5px !important; }
+  .hd-ic svg { width: 16px; height: 16px; } .hd-ic { width: 16px; height: 16px; margin-right: 6px; }
+  .h1-star { font-size: .5em; margin-left: 6px; }
+  .card-head { gap: 8px; margin-bottom: 10px; }
+  .card-head h2 { font-size: 16.5px !important; }
+  .card-head .ch-ic { width: 32px; height: 32px; border-radius: 10px; } .card-head .ch-ic svg { width: 18px; height: 18px; }
+  .ch-count { font-size: 13px; }
+  .card-head .h-sub { font-size: 12px; }
+  /* viagem: compacta, barco pequeno à direita */
+  .voy-card { position: relative; }
+  .voy-row { grid-template-columns: minmax(0, 1fr) 92px; padding: 14px 14px 0 14px; gap: 6px; }
+  .voy-scene { grid-column: 2; grid-row: 1; width: 92px; max-height: none; margin: 0; align-self: end; }
+  .voy-toggle { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; }
+  .voy-toggle svg { width: 16px; height: 16px; }
+  .voy-l { gap: 4px; padding-bottom: 14px; }
+  .voy-title { font-size: 13px; padding-right: 36px; } .voy-title svg { width: 16px; height: 16px; }
+  .voy-pctrow { gap: 10px; } .voy-pctrow b { font-size: 32px !important; }
+  .voy-bar { height: 9px; }
+  .voy-dest { font-size: 15px; }
+  .voy-meta { font-size: 12.5px; line-height: 1.4; }
+  .voy-card > .voy-next, .voy-more > .voy-next { margin: 0 14px 14px; font-size: 13.5px; }
+  .voy-wx { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; } .voy-wx .wx-ico { font-size: 28px; } .voy-wx h2 { font-size: 15.5px; } .voy-wx p, .voy-wx ul { font-size: 13.5px; }
+  /* faça primeiro */
+  .pri { grid-template-columns: 30px minmax(0, 1fr) !important; gap: 10px; padding: 10px 12px; border-radius: 14px; }
+  .pri-check { width: 28px; height: 28px; border-radius: 8px; margin: 0; } .pri-check svg { width: 16px; height: 16px; }
+  .pri-ico { width: 28px; height: 28px; margin: 0; }
+  .pri-main b { font-size: 15px; line-height: 1.3; }
+  .pri-meta { font-size: 12.5px; gap: 4px 10px; } .pri-meta .wtag { font-size: 11.5px; padding: 2px 9px; }
+  .when-pill { font-size: 12.5px; } .when-pill svg { width: 14px; height: 14px; }
+  .pri-list { gap: 6px; }
+  .first .quick-add { flex-wrap: nowrap !important; margin-top: 10px; } .first .quick-add input { flex: 1 1 auto !important; min-width: 0; padding: 9px 12px; font-size: 14px; } .first .quick-add .btn { flex: none !important; padding: 9px 12px; font-size: 13.5px; }
+  /* próxima aula e hábitos */
+  .now-c { padding: 14px 16px; gap: 1px; } .now-big { font-size: 28px !important; } .now-t { font-size: 15px; } .now-m { font-size: 13px; } .now-pill { font-size: 12.5px; padding: 4px 10px; margin-top: 8px; }
+  .hab-week { padding-left: 34px; gap: 4px; } .hab-week i { height: 9px; }
+  .habit-name { font-size: 14.5px; } .habit-count { font-size: 12px; }
+  /* mundos */
+  .wcards { gap: 8px !important; }
+  .wcard { padding: 12px 30px 12px 12px !important; border-radius: 16px !important; }
+  .wc-ic { width: 36px; height: 36px; margin-bottom: 4px; } .wc-ic svg { width: 20px; height: 20px; }
+  .wc-name { font-size: 15px; } .wc-sub { font-size: 11px; }
+  .wc-k { font-size: 14px !important; margin-top: 2px; }
+  .wc-l { font-size: 12px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .wc-chev { right: 8px; width: 16px; height: 16px; } .wc-chev svg { width: 16px; height: 16px; }
+  /* semana escrita */
+  .wk-day { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; padding: 8px 0; }
+  .wk-d { font-size: 13.5px; } .wk-d small { font-size: 11px; }
+  .ev { font-size: 13.5px; } .wk-items .calm { font-size: 12.5px; }
+  /* cabeçalho dos mundos e abas */
+  .world-head .head-date { font-size: 12px !important; }
+  .wtabs { display: flex; width: 100%; overflow-x: auto; margin-bottom: 14px; scrollbar-width: none; }
+  .wtabs::-webkit-scrollbar { display: none; }
+  .wtabs .seg-btn { font-size: 13.5px; padding: 7px 12px; flex: none; }
+  .exam { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 8px; }
+  .cd b { font-size: 18px; } .cd small { font-size: 11px; }
+  .exam-main b { font-size: 14px; } .exam-main .pri-meta { font-size: 12px; }
+  .subj { padding: 10px 12px; } .subj b { font-size: 14.5px; } .subj span { font-size: 12.5px; }
+  /* financeiro: atalhos menores */
+  .fin-subnav { gap: 6px; margin-bottom: 12px; }
+  .fin-subnav .chip { font-size: 13px; padding: 6px 12px; }
+  /* topo e botões */
+  .mobile-top .icon-btn { width: 38px !important; height: 38px !important; }
+  #mobile-title { font-size: 16px !important; }
+  .mobile-top img { width: 30px; height: 30px; }
+  .fab { width: 52px; height: 52px; border-radius: 17px; } .fab span { font-size: 26px; }
+  .ai-fab { width: 44px; height: 44px; bottom: calc(158px + env(safe-area-inset-bottom, 0px)) !important; }
+  .tabbar a span, .tabbar button span { font-size: 11px !important; }
+}
+@media (max-width: 700px) {
+  .wk-col { display: grid !important; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; min-height: 0 !important; padding: 8px 10px; align-items: start; }
+  .wk-col .wk-h { grid-row: auto !important; font-size: 13.5px; }
+  .wk-blks .blk { margin-bottom: 4px; font-size: 12.5px; padding: 5px 7px; }
+  .wk-blks .blk:last-child { margin-bottom: 0; }
+}
+@media (max-width: 700px) {
+  /* listas de matérias/projetos deslizam para o lado em vez de empilhar */
+  .subj-grid { display: flex; overflow-x: auto; gap: 8px; margin: 0 -14px; padding: 0 14px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .subj-grid::-webkit-scrollbar { display: none; }
+  .subj-grid .subj { flex: 0 0 72%; scroll-snap-align: start; }
+  /* cena do pôr do sol discreta atrás do cumprimento */
+  .head-scene { display: block !important; width: 170px; right: -14px; top: -10px; opacity: .35; }
+  .page-head.hello h1 { position: relative; }
+  .voy-wx { padding: 12px 14px; }
+}
+@media (max-width: 700px) {
+  .head-scene { top: 18px; }
+  .wcards.n5 .wcard:last-child, .wcards.n3 .wcard:last-child { grid-column: 1 / -1; }
+}
+
+/* ============================================================
+   v50 — personalidade no celular (tema Zarpa)
+   Topo colorido em cada tela: Cabine em mar profundo com o
+   pôr do sol; cada ala na sua cor; cartões "boiando" por cima.
+============================================================ */
+@media (max-width: 700px) {
+  [data-theme="zarpa"] body[data-route="painel"], [data-theme="zarpa"] body[data-route^="fin"] { --top-bg: #14424b; --top-bg-2: #1d5b63; }
+  [data-theme="zarpa"] body[data-route="estudos"] { --wc: var(--w-est); --top-bg: #23597a; --top-bg-2: #2f6f8f; }
+  [data-theme="zarpa"] body[data-route="projetos"] { --wc: var(--w-proj); --top-bg: #b04723; --top-bg-2: #d4613a; }
+  [data-theme="zarpa"] body[data-route="leitura"] { --wc: var(--w-lei); --top-bg: #8a5908; --top-bg-2: #b07a1c; }
+  [data-theme="zarpa"] body[data-route="pessoal"] { --wc: var(--w-pes); --top-bg: #84395a; --top-bg-2: #a8506f; }
+
+  /* barra do topo some dentro da faixa colorida */
+  [data-theme="zarpa"] body[data-route="painel"] .mobile-top, [data-theme="zarpa"] body[data-route^="fin"] .mobile-top,
+  [data-theme="zarpa"] body[data-route="estudos"] .mobile-top, [data-theme="zarpa"] body[data-route="projetos"] .mobile-top,
+  [data-theme="zarpa"] body[data-route="leitura"] .mobile-top, [data-theme="zarpa"] body[data-route="pessoal"] .mobile-top {
+    background: var(--top-bg) !important; border-bottom: 0; color: #fff; }
+  [data-theme="zarpa"] body[data-route] .mobile-top #mobile-title { color: #fff; }
+  [data-theme="zarpa"] body[data-route="painel"] .mobile-top .icon-btn, [data-theme="zarpa"] body[data-route^="fin"] .mobile-top .icon-btn,
+  [data-theme="zarpa"] body[data-route="estudos"] .mobile-top .icon-btn, [data-theme="zarpa"] body[data-route="projetos"] .mobile-top .icon-btn,
+  [data-theme="zarpa"] body[data-route="leitura"] .mobile-top .icon-btn, [data-theme="zarpa"] body[data-route="pessoal"] .mobile-top .icon-btn {
+    background: rgba(255, 255, 255, .14) !important; color: #fff; box-shadow: none; }
+  [data-theme="zarpa"] body[data-route] .mobile-top .sync-badge i { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5); }
+
+  /* CABINE: herói em mar profundo com o pôr do sol */
+  [data-theme="zarpa"] .page-head.hello { margin: -16px -14px 0; padding: 18px 18px 74px; border-radius: 0 0 30px 30px; overflow: hidden; position: relative; z-index: 0;
+    background: radial-gradient(120% 80% at 90% 100%, rgba(243, 122, 76, .35), transparent 60%), linear-gradient(170deg, var(--top-bg, #14424b), var(--top-bg-2, #1d5b63)); }
+  [data-theme="zarpa"] .page-head.hello > * { position: relative; z-index: 1; }
+  [data-theme="zarpa"] .page-head.hello .head-scene { display: block !important; position: absolute; z-index: 0; width: 260px; right: -30px; left: auto; top: auto; bottom: -6px; opacity: 1; }
+  [data-theme="zarpa"] .page-head.hello .head-scene path[stroke] { stroke: #fbeee3; opacity: .8; }
+  [data-theme="zarpa"] .page-head.hello .head-date { color: rgba(255, 255, 255, .82) !important; }
+  [data-theme="zarpa"] .page-head.hello .hd-ic svg { color: #f6b25a; }
+  [data-theme="zarpa"] .page-head.hello h1 { color: #fff; font-size: 27px !important; text-shadow: 0 2px 12px rgba(0, 0, 0, .18); }
+  [data-theme="zarpa"] .page-head.hello .h1-star { color: #f6b25a; font-size: .7em; }
+  [data-theme="zarpa"] .page-head.hello .lede { color: rgba(255, 255, 255, .88); max-width: 78%; }
+  .hello-quip { margin: 8px 0 0; font-size: 13.5px; font-style: italic; color: #f6c99d; max-width: 70%; line-height: 1.4; }
+  [data-theme="zarpa"] body[data-route="painel"] .page-head.hello + * { margin-top: -50px; position: relative; z-index: 2; box-shadow: 0 14px 34px rgba(20, 66, 75, .18); }
+
+  /* cartão da viagem com o sol atrás do barco */
+  [data-theme="zarpa"] .voy-card { background: linear-gradient(160deg, #fffaf5 55%, #fde3cf); }
+  .voy-row { grid-template-columns: minmax(0, 1fr) 112px; }
+  .voy-scene { width: 112px; }
+  [data-theme="zarpa"] .voy-pctrow b { background: linear-gradient(90deg, #14424b, #2e8a86); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* ALAS: faixa na cor de cada mundo, com as abas boiando por cima */
+  [data-theme="zarpa"] .page-head.world-head { margin: -16px -14px 0; padding: 18px 18px 60px; border-radius: 0 0 30px 30px; position: relative; overflow: hidden; z-index: 0;
+    background: linear-gradient(165deg, var(--top-bg), var(--top-bg-2)); }
+  [data-theme="zarpa"] .page-head.world-head::after { content: ""; position: absolute; inset: auto -20px -2px -20px; height: 56px; z-index: -1; opacity: .5;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 56'%3E%3Cpath d='M0 30 C 60 10 120 46 200 28 S 330 8 400 24 L400 56 L0 56Z' fill='%23ffffff' opacity='.35'/%3E%3Cpath d='M0 44 C 80 30 150 56 230 42 S 350 30 400 38 L400 56 L0 56Z' fill='%23ffffff' opacity='.3'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat; }
+  [data-theme="zarpa"] .world-head .head-date { color: rgba(255, 255, 255, .85) !important; letter-spacing: .06em; }
+  [data-theme="zarpa"] .world-head h1 { color: #fff; font-size: 28px !important; }
+  [data-theme="zarpa"] .world-head .lede { color: rgba(255, 255, 255, .9); }
+  [data-theme="zarpa"] .world-head + .wtabs { margin-top: -42px; position: relative; z-index: 2; background: var(--surface); border: 0; border-radius: 16px; padding: 5px; box-shadow: 0 10px 26px rgba(20, 40, 50, .16); }
+  [data-theme="zarpa"] .wtabs .seg-btn.on { background: var(--top-bg) !important; color: #fff !important; }
+
+  /* FINANCEIRO: atalhos numa faixa de mar profundo */
+  [data-theme="zarpa"] .fin-subnav { background: linear-gradient(170deg, #14424b, #1d5b63); margin: -16px -14px 14px !important; padding: 10px 14px 16px !important; border-radius: 0 0 24px 24px; }
+  [data-theme="zarpa"] .fin-subnav .chip { background: rgba(255, 255, 255, .12); color: #fff; border: 0; }
+  [data-theme="zarpa"] .fin-subnav .chip.on { background: #fbeee3; color: #14424b; }
+
+  /* barra de baixo: item ativo em coral */
+  [data-theme="zarpa"] .tabbar a.on .nv-ic, [data-theme="zarpa"] .tabbar button.on .nv-ic { background: #ee6a45 !important; color: #fff !important; box-shadow: 0 6px 14px rgba(238, 106, 69, .35); }
+  [data-theme="zarpa"] .tabbar a.on span, [data-theme="zarpa"] .tabbar button.on span { color: #b9472a !important; }
+
+  /* cartões dos mundos com uma faixinha de cor */
+  [data-theme="zarpa"] .wcard { background: linear-gradient(180deg, color-mix(in srgb, var(--wc) 8%, var(--surface)), var(--surface) 55%); }
+  [data-theme="zarpa"] .wc-ic { background: var(--wc); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--wc) 35%, transparent); }
+}
+@media (max-width: 700px) {
+  [data-theme="zarpa"] .page-head.hello .head-scene { width: 230px; right: -24px; bottom: 40px; opacity: .95; }
+  [data-theme="zarpa"] .page-head.hello { padding-bottom: 80px; }
+}
+@media (max-width: 700px) { [data-theme="zarpa"] .page-head.hello .head-scene path[stroke] { display: none; } }

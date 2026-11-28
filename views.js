@@ -113,6 +113,7 @@
       'Você fez o que deu. O que não deu fica para a versão de amanhã.', 'Hora de descansar antes que você comece a estudar por culpa.']
   };
   let phraseOfSession = null;
+  P.phrase = () => phrase();
   const phrase = () => {
     if (phraseOfSession) return phraseOfSession;
     const h = new Date().getHours();
