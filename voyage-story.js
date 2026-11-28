@@ -48,15 +48,15 @@
   Y.ending = pct => ENDS.find(e => pct < e.max) || ENDS[ENDS.length - 1];
 
   /* ---------------- cenas desenhadas ---------------- */
-  const SKY = { pordosol: ['#ffd7b0', '#f8a678'], dia: ['#fde9d6', '#f6cfb0'], cinza: ['#e3e6e7', '#c9d0d2'] };
+  const SKY = { pordosol: ['var(--sc-sky1)', 'var(--sc-sky2)'], dia: ['var(--sc-day1)', 'var(--sc-day2)'], cinza: ['var(--sc-fog1)', 'var(--sc-fog2)'] };
   Y.scene = (kind, stage, { pop = 0, w = 320, h = 190 } = {}) => {
     const sky = kind === 'neblina' ? SKY.cinza : kind === 'cais' || kind === 'porto' ? SKY.dia : SKY.pordosol;
     const id = 'sc' + Math.random().toString(36).slice(2, 7);
     const shipAt = { cais: [150, 132, 0], areia: [150, 128, -10], porto: [170, 136, 0], neblina: [150, 134, 0], trave: [120, 136, 0], chegou: [128, 136, 0], mar: [150, 136, 0], ilha: [118, 136, 0] }[kind] || [150, 136, 0];
-    const island = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="8" rx="56" ry="18" fill="#f3dfb5"/><ellipse cx="0" cy="3" rx="38" ry="13" fill="#4c9a63"/><path d="M6 0 C 6 -18, 10 -30, 14 -36" stroke="#7a5230" stroke-width="4" fill="none"/><path d="M14 -36 c-14 -2 -22 6 -24 10 M14 -36 c12 -6 22 0 24 6 M14 -36 c-4 -10 -14 -12 -20 -10 M14 -36 c8 -10 18 -8 22 -4" stroke="#3f8a5a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+    const island = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="8" rx="56" ry="18" style="fill:var(--sc-sand)"/><ellipse cx="0" cy="3" rx="38" ry="13" style="fill:var(--sc-green)"/><path d="M6 0 C 6 -18, 10 -30, 14 -36" stroke="#7a5230" stroke-width="4" fill="none"/><path d="M14 -36 c-14 -2 -22 6 -24 10 M14 -36 c12 -6 22 0 24 6 M14 -36 c-4 -10 -14 -12 -20 -10 M14 -36 c8 -10 18 -8 22 -4" style="stroke:var(--sc-green2)" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
     const extra = {
       cais: '<g fill="#8a5a36"><rect x="20" y="128" width="110" height="9" rx="2"/><rect x="34" y="128" width="6" height="40"/><rect x="74" y="128" width="6" height="40"/><rect x="114" y="128" width="6" height="40"/></g><path d="M120 128 q14 -4 30 4" stroke="#5a3a20" stroke-width="2" fill="none"/>',
-      areia: '<ellipse cx="160" cy="150" rx="110" ry="16" fill="#f0d39d"/><ellipse cx="160" cy="146" rx="70" ry="9" fill="#f6e2b8"/>',
+      areia: '<ellipse cx="160" cy="150" rx="110" ry="16" style="fill:var(--sc-sand2)"/><ellipse cx="160" cy="146" rx="70" ry="9" style="fill:var(--sc-sand3)"/>',
       porto: '<g><rect x="20" y="96" width="34" height="36" fill="#f3e3c8"/><path d="M16 98 l21 -16 l21 16z" fill="#c9512b"/><rect x="60" y="104" width="28" height="28" fill="#fbeee3"/><path d="M56 106 l18 -13 l18 13z" fill="#16535d"/><rect x="0" y="130" width="110" height="8" fill="#8a5a36"/></g>',
       trave: island(270, 128, .8),
       chegou: island(236, 126, 1.1) + '<g fill="#f6b25a"><path d="M60 40 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z"/><path d="M290 30 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z"/></g>',
@@ -66,15 +66,15 @@
     const fog = kind === 'neblina' ? '<g fill="#ffffff" opacity=".72"><ellipse cx="70" cy="118" rx="90" ry="20"/><ellipse cx="250" cy="110" rx="110" ry="22"/><ellipse cx="170" cy="150" rx="150" ry="18"/></g>' : '';
     const [sx, sy, rot] = shipAt;
     return `<svg class="voy-sc sc-${kind}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-      <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+      <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${sky[0]}"/><stop offset="1" style="stop-color:${sky[1]}"/></linearGradient></defs>
       <rect width="${w}" height="${h}" fill="url(#${id})"/>
-      ${kind === 'neblina' ? '' : '<circle cx="230" cy="92" r="40" fill="#f37a4c" opacity=".92"/>'}
-      ${['cais', 'porto'].includes(kind) ? '' : '<path d="M60 40 q8 -7 16 0 q8 -7 16 0" stroke="#14424b" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>'}
-      <path d="M0 132 C 60 118, 120 140, 190 128 S 280 116, 320 124 L 320 190 L 0 190 Z" fill="#5fb3a8"/>
+      ${kind === 'neblina' ? '' : '<circle cx="230" cy="92" r="40" style="fill:var(--sc-sun)" opacity=".92"/>'}
+      ${['cais', 'porto'].includes(kind) ? '' : '<path d="M60 40 q8 -7 16 0 q8 -7 16 0" style="stroke:var(--sc-ink)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>'}
+      <path d="M0 132 C 60 118, 120 140, 190 128 S 280 116, 320 124 L 320 190 L 0 190 Z" style="fill:var(--sc-w1)"/>
       ${extra}
       <g transform="translate(${sx} ${sy}) rotate(${rot}) scale(1.05)">${Y.shipSVG(stage, { pop })}</g>
-      <path d="M0 152 C 70 140, 140 160, 210 148 S 290 140, 320 146 L 320 190 L 0 190 Z" fill="#2e8a86"/>
-      <path d="M0 172 C 80 162, 160 180, 240 170 S 300 166, 320 168 L 320 190 L 0 190 Z" fill="#16535d"/>
+      <path d="M0 152 C 70 140, 140 160, 210 148 S 290 140, 320 146 L 320 190 L 0 190 Z" style="fill:var(--sc-w2)"/>
+      <path d="M0 172 C 80 162, 160 180, 240 170 S 300 166, 320 168 L 320 190 L 0 190 Z" style="fill:var(--sc-w3)"/>
       ${fog}
     </svg>`;
   };

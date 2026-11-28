@@ -46,7 +46,7 @@
     pulse: sv('<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>'),
     chev: sv('<path d="m9 5.5 6.5 6.5L9 18.5"/>'),
     anchor: sv('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10h8M5 14a7 7 0 0 0 14 0"/><path d="m5 14-1.5 1.5M19 14l1.5 1.5"/>'),
-    helm: sv('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>')
+    helm: sv('<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5V10M12 14v8.5M1.5 12H10M14 12h8.5M4.6 4.6l6 6M19.4 19.4l-6-6M4.6 19.4l6-6M19.4 4.6l-6 6"/>')
   };
 
   /* ---------------- o que fazer primeiro ----------------
@@ -236,11 +236,11 @@
     const dateTxt = `${P.DOW_LONG[now.getDay()]}, ${now.getDate()} de ${P.MONTHS[now.getMonth()]}`;
     return `
     <header class="page-head hello ${cab ? 'voy-head' : ''}">
-      <svg class="head-scene" viewBox="0 0 520 170" aria-hidden="true"><circle cx="352" cy="112" r="62" fill="#f37a4c"/><circle cx="352" cy="112" r="62" fill="url(#hs-sun)"/>
+      <svg class="head-scene" viewBox="0 0 520 170" aria-hidden="true"><circle cx="352" cy="112" r="62" style="fill:var(--sc-sun)"/><circle cx="352" cy="112" r="62" fill="url(#hs-sun)"/>
         <defs><linearGradient id="hs-sun" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6a15b" stop-opacity=".0"/><stop offset="1" stop-color="#f6a15b" stop-opacity=".55"/></linearGradient></defs>
-        <path d="M120 60 q10 -9 20 0 q10 -9 20 0" stroke="#14424b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M172 40 q8 -7 16 0 q8 -7 16 0" stroke="#14424b" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M0 170 C 90 150, 160 112, 260 128 S 420 96, 520 104 L 520 170 Z" fill="#5fb3a8" opacity=".55"/>
-        <path d="M60 170 C 170 150, 250 138, 340 146 S 470 122, 520 128 L 520 170 Z" fill="#2e8a86"/></svg>
+        <path d="M120 60 q10 -9 20 0 q10 -9 20 0" style="stroke:var(--sc-ink)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M172 40 q8 -7 16 0 q8 -7 16 0" style="stroke:var(--sc-ink)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M0 170 C 90 150, 160 112, 260 128 S 420 96, 520 104 L 520 170 Z" style="fill:var(--sc-w1)" opacity=".55"/>
+        <path d="M60 170 C 170 150, 250 138, 340 146 S 470 122, 520 128 L 520 170 Z" style="fill:var(--sc-w2)"/></svg>
       <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1><p class="lede big">${lede}</p>${P.phrase ? `<p class="hello-quip">“${esc(P.phrase())}”</p>` : ''}
       <a class="head-helm" href="#ajustes" aria-label="Ajustes">${P.IC.helm}</a></header>
     ${cab ? cab.card : ''}
@@ -310,11 +310,11 @@
     render: () => {
       const on = P.worldsOn();
       const hidden = on.filter(w => !P.tabWorlds().includes(w));
-      const link = (to, ic, l, k = 'geral') => `<button type="button" class="row as-btn more-row" data-act="go" data-to="${to}"><span class="more-ic t-${k}" aria-hidden="true">${ic}</span><span class="row-main as-text"><span class="row-title">${l}</span></span><span aria-hidden="true">›</span></button>`;
-      return `<div class="list">${hidden.map(w => link(w === 'fin' ? 'fin' : w, w === 'fin' ? '$' : P.WORLDS[w].icon, labelOf(w), kOf(w))).join('')}
+      const link = (to, ic, l, k = 'geral', nick = '') => `<button type="button" class="row as-btn more-row" data-act="go" data-to="${to}"><span class="more-ic t-${k}" aria-hidden="true">${ic}</span><span class="row-main as-text"><span class="row-title">${l}</span>${nick ? `<span class="row-sub more-nick">${nick}</span>` : ''}</span><span aria-hidden="true">›</span></button>`;
+      return `<div class="list">${hidden.map(w => link(w === 'fin' ? 'fin' : w, w === 'fin' ? '$' : P.WORLDS[w].icon, labelOf(w), kOf(w), P.voy?.sub(w) || '')).join('')}
         ${P.voy?.on() ? link('estaleiro', '⚓', 'Estaleiro · sua frota') : ''}
         ${P.hasPrisma() ? link('agenda', '▦', 'Agenda completa') + link('areas', '▤', 'Todas as pastas') + link('notas', '✎', 'Todas as notas') : ''}
-        ${link('ajustes', '⚙', 'Ajustes')}</div>`;
+        ${link('ajustes', P.IC.helm, 'Ajustes')}</div>`;
     },
     mount: api => P.$$('[data-act="go"]', api.body).forEach(b => b.addEventListener('click', () => api.close()))
   });

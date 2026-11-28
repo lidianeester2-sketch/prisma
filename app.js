@@ -25,8 +25,13 @@
     const OLD = { claro: 'prisma', grafite: 'escuro', ambar: 'sol' };
     const t = OLD[S.settings().theme] || S.settings().theme || 'zarpa';
     const resolved = t === 'auto' ? (mq.matches ? 'zarpa' : 'escuro') : t;
-    document.documentElement.setAttribute('data-theme', resolved);
-    try { localStorage.setItem('prisma2:theme', resolved); } catch (e) {}
+    // temas náuticos = layout Zarpa + outra paleta (data-mood)
+    const MOODS = ['pordosol', 'noite', 'altomar', 'pergaminho'];
+    const mood = MOODS.includes(resolved) ? resolved : '';
+    const base = mood ? 'zarpa' : resolved;
+    document.documentElement.setAttribute('data-theme', base);
+    if (mood) document.documentElement.setAttribute('data-mood', mood); else document.documentElement.removeAttribute('data-mood');
+    try { localStorage.setItem('prisma2:theme', base); localStorage.setItem('prisma2:mood', mood); } catch (e) {}
     // tamanho do texto (Ajustes → Aparência)
     const ts = S.settings().textSize || 'normal';
     document.documentElement.setAttribute('data-text', ts);
@@ -87,7 +92,10 @@
     [...P.openSheets].filter(sh => !sh.keep).forEach(sh => sh.close());
     P.renderNav?.(to);
     P.$$('[data-nav]').forEach(b => { const on = b.dataset.nav === to || (b.dataset.nav === 'fin' && to.startsWith('fin')); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-    P.$('#mobile-title').textContent = to.startsWith('fin') ? 'Financeiro' : ROUTES[to] && to !== 'painel' ? ROUTES[to] : 'Zarpa';
+    // título do celular + apelido da ala do navio (quando o modo viagem está ligado)
+    { const key = to.startsWith('fin') ? 'fin' : to; const nick = P.voy?.sub?.(key) || '';
+      const name = to.startsWith('fin') ? 'Financeiro' : ROUTES[to] && to !== 'painel' ? ROUTES[to] : 'Zarpa';
+      P.$('#mobile-title').innerHTML = `<span class="mt-name">${P.esc(name)}</span>${nick ? `<small class="mt-nick">${P.esc(nick)}</small>` : ''}`; }
     P.$$('.space-switch [data-s]').forEach(b => { const on = b.dataset.s === P.space(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     P.$$('.areas-label').forEach(el => { el.textContent = P.areasShort(); });
     document.title = to === 'painel' ? 'Zarpa' : to === 'fin' ? 'Financeiro+' : `${ROUTES[to]} · ${P.space() === 'fin' ? 'Financeiro+' : 'Zarpa'}`;

@@ -6,7 +6,7 @@
 <title>Zarpa · organize, planeje, evolua</title>
 <script>
   // aplica o tema salvo antes de desenhar a página (evita piscar)
-  try { var t = localStorage.getItem('prisma2:theme') || 'zarpa'; if (t) document.documentElement.setAttribute('data-theme', t); var z = localStorage.getItem('prisma2:text'); if (z) document.documentElement.setAttribute('data-text', z); } catch (e) {}
+  try { var t = localStorage.getItem('prisma2:theme') || 'zarpa'; if (t) document.documentElement.setAttribute('data-theme', t); var md = localStorage.getItem('prisma2:mood'); if (md) document.documentElement.setAttribute('data-mood', md); var z = localStorage.getItem('prisma2:text'); if (z) document.documentElement.setAttribute('data-text', z); } catch (e) {}
 </script>
 <meta name="theme-color" content="#fbeee3">
 <meta name="description" content="Zarpa: organize, planeje, evolua. Estudos, finanças, projetos, leitura e vida pessoal numa viagem só.">
@@ -32,7 +32,7 @@
     <button class="new-btn" type="button" data-act="capture" data-type="tarefa"><span aria-hidden="true">+</span> <b class="only-prisma">Adicionar</b><b class="only-fin">Lançar</b> <kbd>N</kbd></button>
     <div class="nav-list" id="nav-main"></div>
     <div class="sidebar-foot">
-      <a href="#ajustes" data-nav="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</a>
+      <a href="#ajustes" data-nav="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5V10M12 14v8.5M1.5 12H10M14 12h8.5M4.6 4.6l6 6M19.4 19.4l-6-6M4.6 19.4l6-6M19.4 4.6l-6 6"/></svg>Ajustes</a>
       <a class="sync-badge" href="#ajustes" data-state="local"><i></i><span>Só neste aparelho</span></a>
     </div>
   </nav>
@@ -41,7 +41,7 @@
     <button class="space-btn" type="button" data-act="goHome" aria-label="Zarpa, início"><img src="icon-192.png" alt="" width="28" height="28"></button>
     <strong id="mobile-title">Zarpa</strong>
     <a class="sync-badge compact" href="#ajustes" data-state="local" aria-label="Sincronização"><i></i><span>Só neste aparelho</span></a>
-    <a class="icon-btn" href="#ajustes" data-nav="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></a>
+    <a class="icon-btn" href="#ajustes" data-nav="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5V10M12 14v8.5M1.5 12H10M14 12h8.5M4.6 4.6l6 6M19.4 19.4l-6-6M4.6 19.4l6-6M19.4 4.6l-6 6"/></svg></a>
   </header>
 
   <main id="view" tabindex="-1"></main>

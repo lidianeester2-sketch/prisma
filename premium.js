@@ -12,7 +12,7 @@
     ai: ['Assistente de IA sem limite', 'No grátis: 5 perguntas por mês'],
     reports: ['Relatórios de todos os ciclos', 'No grátis: só o ciclo atual'],
     alerts: ['Alertas inteligentes e metas', '“No ritmo de hoje, falta dinheiro dia 28”'],
-    themes: ['Todos os temas', 'No grátis: Zarpa e Escuro'],
+    themes: ['Todos os temas', 'Temas náuticos: Pôr do sol, Noite estrelada, Alto-mar e Pergaminho'],
     export: ['Exportar planilha e PDF', 'Leve seus dados para onde quiser']
   };
   const FREE_THEMES = ['zarpa', 'prisma', 'escuro', 'auto', 'claro', 'grafite'];

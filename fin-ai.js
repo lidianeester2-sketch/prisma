@@ -186,7 +186,7 @@
     const list = chat(), on = !!P.sync?.user();
     return `
     <header class="page-head row-head"><div><h1>Assistente</h1><p class="lede">Pergunte sobre o seu dinheiro. Ele só sugere: nada é gravado sem você confirmar.</p></div>
-      <button class="icon-btn" type="button" data-act="aiCfg" aria-label="Ajustes do assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></header>
+      <button class="icon-btn" type="button" data-act="aiCfg" aria-label="Ajustes do assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5V10M12 14v8.5M1.5 12H10M14 12h8.5M4.6 4.6l6 6M19.4 19.4l-6-6M4.6 19.4l6-6M19.4 4.6l-6 6"/></svg></button></header>
     ${on ? '' : '<div class="notice">Para perguntas livres com IA, entre na sua conta em Ajustes.</div>'}
     <div class="ai-log" aria-live="polite">
       ${list.length ? list.map((m, i) => `<div class="ai-msg ${m.role} src-${m.source || 'none'}">

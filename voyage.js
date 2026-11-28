@@ -75,15 +75,15 @@
   /* ---------------- desenhos ---------------- */
   const PARTS = ['o casco', 'o mastro', 'a vela', 'o leme e a cabine', 'a bandeira', 'o acabamento final'];
   // o barco, montado até a etapa "stage" (0 = só o casco … 5 = completo). Proa para a direita.
-  P_.shipSVG = (stage = 0, { color = '#14424b', sail = '#fbeee3', flag = '#ee6a45', pop = 0 } = {}) => {
+  P_.shipSVG = (stage = 0, { color = 'var(--sc-hull)', sail = 'var(--sc-sail)', flag = 'var(--sc-flag)', pop = 0 } = {}) => {
     const g = (k, html) => (stage >= k ? `<g class="pt pt-${k} ${pop === k ? 'pop' : ''}">${html}</g>` : '');
     return `
     <g class="ship s${stage}">
       ${g(3, '<path d="M-33 -1 L-40 10 L-35 11 Z" fill="#0c2c33"/><rect x="-24" y="-17" width="18" height="15" rx="3" fill="#f3e3c8" stroke="#0c2c33" stroke-width="1.5"/><rect x="-19" y="-13" width="5" height="5" rx="1" fill="#7fb6d8"/>')}
       ${g(1, '<rect x="1" y="-62" width="3.5" height="62" rx="1.5" fill="#0c2c33"/>')}
-      ${g(2, `<path d="M6 -58 C 30 -44, 32 -22, 8 -8 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2"/><path d="M-1 -54 L-1 -10 L-22 -10 Z" fill="${sail}" stroke="#c8b8a6" stroke-width="1.2" opacity=".95"/>`)}
-      ${g(4, `<path d="M4 -62 L26 -57 L4 -51 Z" fill="${flag}"/>`)}
-      <path d="M-36 -2 L40 -2 Q36 14 22 16 L-26 16 Q-34 12 -36 -2 Z" fill="${color}" stroke="#0c2c33" stroke-width="1.5"/>
+      ${g(2, `<path d="M6 -58 C 30 -44, 32 -22, 8 -8 Z" style="fill:${sail}" stroke="#c8b8a6" stroke-width="1.2"/><path d="M-1 -54 L-1 -10 L-22 -10 Z" style="fill:${sail}" stroke="#c8b8a6" stroke-width="1.2" opacity=".95"/>`)}
+      ${g(4, `<path d="M4 -62 L26 -57 L4 -51 Z" style="fill:${flag}"/>`)}
+      <path d="M-36 -2 L40 -2 Q36 14 22 16 L-26 16 Q-34 12 -36 -2 Z" style="fill:${color}" stroke="#0c2c33" stroke-width="1.5"/>
       <path d="M-34 4 L38 4" stroke="#0c2c33" stroke-width="1" opacity=".5"/>
       ${g(5, '<path d="M14 -36 l3 -6 l3 6 l-6 -3.6 h6 z" fill="#f2c230"/><circle cx="-14" cy="8" r="2.4" fill="#ffe27a"/><circle cx="0" cy="8" r="2.4" fill="#ffe27a"/><circle cx="14" cy="8" r="2.4" fill="#ffe27a"/>')}
       ${stage === 0 ? '<path d="M-8 -2 L-22 -14 M10 -2 L22 -14" stroke="#0c2c33" stroke-width="2.5" stroke-linecap="round"/>' : ''}
@@ -95,26 +95,26 @@
   const pt = t => [60 + t * 820, 112 + 38 * Math.sin(t * Math.PI * 2.1 + 0.5)];
   const pathTo = t1 => { let d = ''; for (let i = 0; i <= 80; i++) { const t = t1 * i / 80; const [x, y] = pt(t); d += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
   const wrap = (s, n = 18) => { const w = s.split(' '), out = ['']; w.forEach(x => { if ((out[out.length - 1] + ' ' + x).trim().length > n) out.push(x); else out[out.length - 1] = (out[out.length - 1] + ' ' + x).trim(); }); return out; };
-  const SEA = [['#e6f1ee', '#bcdad5'], ['#dfe9e7', '#a9c5c1'], ['#d3dbdc', '#8fa6a9']];
+  const SEA = [['var(--sc-sea1)', 'var(--sc-sea2)'], ['var(--sc-sea1b)', 'var(--sc-sea2b)'], ['var(--sc-sea1c)', 'var(--sc-sea2c)']];
   P_.mapSVG = (voy, p, wx) => {
     const t = Math.min(1, p.shipPct / 100), [sx, sy] = pt(t), lvl = wx.level;
     const ports = V.PORTS.slice(0, 4).map((pc, i) => { const [x, y] = pt(pc / 100), on = (voy.reached || []).includes(pc);
-      return `<g class="port ${on ? 'on' : ''}"><circle cx="${x}" cy="${y}" r="10" fill="${on ? '#16535d' : '#fff'}" stroke="#16535d" stroke-width="3"/>${on ? `<path d="M${x - 4} ${y} l3 3 l6 -6" stroke="#fff" stroke-width="2.4" fill="none"/>` : ''}
+      return `<g class="port ${on ? 'on' : ''}"><circle cx="${x}" cy="${y}" r="10" style="fill:${on ? 'var(--sc-route)' : 'var(--sc-port)'};stroke:var(--sc-route)" stroke-width="3"/>${on ? `<path d="M${x - 4} ${y} l3 3 l6 -6" stroke="#fff" stroke-width="2.4" fill="none"/>` : ''}
         <text class="map-lbl" x="${x}" y="${y + 34}" text-anchor="middle">${wrap(voy.ports[i]).map((l, k) => `<tspan x="${x}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join('')}<tspan class="map-pct" x="${x}" dy="15">${pc}%</tspan></text></g>`; }).join('');
     const [ix, iy] = pt(1);
-    const sky = lvl === 0 ? `<g transform="translate(940 38)"><circle r="17" fill="#f3a83b"/><g stroke="#f3a83b" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${Math.cos(a / 57.3) * 23}" y1="${Math.sin(a / 57.3) * 23}" x2="${Math.cos(a / 57.3) * 30}" y2="${Math.sin(a / 57.3) * 30}"/>`).join('')}</g></g>`
-      : `<g transform="translate(930 40)"><ellipse cx="0" cy="0" rx="34" ry="16" fill="${lvl === 2 ? '#7d8b97' : '#c3ced6'}"/><ellipse cx="-18" cy="6" rx="22" ry="12" fill="${lvl === 2 ? '#6c7a86' : '#b3c0ca'}"/>${lvl === 2 ? '<path d="M2 14 l-8 14 h7 l-6 13" stroke="#f3a83b" stroke-width="3" fill="none" stroke-linejoin="round"/>' : '<path d="M-60 2 h22 M-66 12 h26" stroke="#9fb3c2" stroke-width="2.5" stroke-linecap="round"/>'}</g>`;
+    const sky = lvl === 0 ? `<g transform="translate(940 38)"><circle r="17" style="fill:var(--sc-gold)"/><g style="stroke:var(--sc-gold)" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${Math.cos(a / 57.3) * 23}" y1="${Math.sin(a / 57.3) * 23}" x2="${Math.cos(a / 57.3) * 30}" y2="${Math.sin(a / 57.3) * 30}"/>`).join('')}</g></g>`
+      : `<g transform="translate(930 40)"><ellipse cx="0" cy="0" rx="34" ry="16" fill="${lvl === 2 ? '#7d8b97' : '#c3ced6'}"/><ellipse cx="-18" cy="6" rx="22" ry="12" fill="${lvl === 2 ? '#6c7a86' : '#b3c0ca'}"/>${lvl === 2 ? '<path d="M2 14 l-8 14 h7 l-6 13" style="stroke:var(--sc-gold)" stroke-width="3" fill="none" stroke-linejoin="round"/>' : '<path d="M-60 2 h22 M-66 12 h26" stroke="#9fb3c2" stroke-width="2.5" stroke-linecap="round"/>'}</g>`;
     return `<svg class="voy-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa da viagem: o navio está em ${Math.floor(p.shipPct)}% do caminho até a ${esc(voy.dest)}. ${(voy.reached || []).filter(x => x < 100).length} de 4 portos alcançados. ${wx.label}.">
-      <defs><linearGradient id="voy-sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${SEA[lvl][0]}"/><stop offset="1" stop-color="${SEA[lvl][1]}"/></linearGradient></defs>
+      <defs><linearGradient id="voy-sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${SEA[lvl][0]}"/><stop offset="1" style="stop-color:${SEA[lvl][1]}"/></linearGradient></defs>
       <rect width="${W}" height="${H}" fill="url(#voy-sea)"/>
       <g stroke="#ffffff" stroke-width="2" fill="none" opacity=".55">${[[60, 40], [330, 210], [520, 30], [700, 215], [180, 215], [800, 70]].map(([x, y]) => `<path d="M${x} ${y} q12 -6 24 0 t24 0"/>`).join('')}</g>
       ${sky}
-      <path d="${pathTo(1)}" fill="none" stroke="#3a8c8f" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
-      ${t > 0 ? `<path d="${pathTo(t)}" fill="none" stroke="#16535d" stroke-width="6" stroke-linecap="round"/>` : ''}
-      <circle cx="${pt(0)[0]}" cy="${pt(0)[1]}" r="8" fill="#16535d"/>
+      <path d="${pathTo(1)}" fill="none" style="stroke:var(--sc-route2)" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+      ${t > 0 ? `<path d="${pathTo(t)}" fill="none" style="stroke:var(--sc-route)" stroke-width="6" stroke-linecap="round"/>` : ''}
+      <circle cx="${pt(0)[0]}" cy="${pt(0)[1]}" r="8" style="fill:var(--sc-route)"/>
       ${ports}
-      <g transform="translate(${ix} ${iy})"><ellipse cx="0" cy="8" rx="62" ry="22" fill="#f3dfb5"/><ellipse cx="0" cy="2" rx="42" ry="16" fill="#4c9a63"/>
-        <path d="M6 -2 C 6 -22, 10 -34, 14 -40" stroke="#7a5230" stroke-width="4" fill="none"/><path d="M14 -40 c-14 -2 -22 6 -24 10 M14 -40 c12 -6 22 0 24 6 M14 -40 c-4 -10 -14 -12 -20 -10 M14 -40 c8 -10 18 -8 22 -4" stroke="#3f8a5a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g transform="translate(${ix} ${iy})"><ellipse cx="0" cy="8" rx="62" ry="22" style="fill:var(--sc-sand)"/><ellipse cx="0" cy="2" rx="42" ry="16" style="fill:var(--sc-green)"/>
+        <path d="M6 -2 C 6 -22, 10 -34, 14 -40" stroke="#7a5230" stroke-width="4" fill="none"/><path d="M14 -40 c-14 -2 -22 6 -24 10 M14 -40 c12 -6 22 0 24 6 M14 -40 c-4 -10 -14 -12 -20 -10 M14 -40 c8 -10 18 -8 22 -4" style="stroke:var(--sc-green2)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
       <text class="map-lbl island-lbl" x="${ix}" y="${iy + 52}" text-anchor="middle">${wrap(voy.dest, 22).map((l, k) => `<tspan x="${ix}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join('')}</text>
       <g transform="translate(${sx} ${sy + 4}) scale(.95)">${P_.shipSVG(voy.stage || 0)}</g>
     </svg>`;
@@ -140,11 +140,11 @@
     const routeList = `<ol class="voy-route" aria-label="Portos desta viagem">${V.PORTS.map((pc, i) => { const on = (voy.reached || []).includes(pc), nm = pc === 100 ? voy.dest : voy.ports[i], nx = pc === p.nextPort; return `<li class="${on ? 'on' : ''} ${nx ? 'next' : ''}"><span aria-hidden="true">${on ? '✓' : nx ? '▸' : '·'}</span>${esc(nm)} <small>${pc}%${on ? ' · alcançado' : nx ? ' · próximo' : ''}</small></li>`; }).join('')}</ol>`;
     const open = !!P.ls.get('prisma2:voyOpen', false);
     const scene = `<svg class="voy-scene" viewBox="0 0 300 150" aria-hidden="true">
-        <g fill="#f6c9a8" opacity=".7"><ellipse cx="62" cy="58" rx="34" ry="10"/><ellipse cx="80" cy="50" rx="20" ry="11"/><ellipse cx="240" cy="44" rx="30" ry="9"/><ellipse cx="256" cy="37" rx="16" ry="9"/></g>
-        <circle cx="196" cy="92" r="44" fill="#f37a4c" opacity=".9"/><circle cx="196" cy="92" r="44" fill="#f6a15b" opacity=".35"/>
+        <g style="fill:var(--sc-cloud)" opacity=".7"><ellipse cx="62" cy="58" rx="34" ry="10"/><ellipse cx="80" cy="50" rx="20" ry="11"/><ellipse cx="240" cy="44" rx="30" ry="9"/><ellipse cx="256" cy="37" rx="16" ry="9"/></g>
+        <circle cx="196" cy="92" r="44" style="fill:var(--sc-sun)" opacity=".9"/><circle cx="196" cy="92" r="44" style="fill:var(--sc-sun2)" opacity=".35"/>
         <g transform="translate(160 104) scale(1.35)">${P_.shipSVG(voy.stage || 0)}</g>
-        <path d="M0 150 C 50 118, 100 120, 150 128 S 250 112, 300 118 L 300 150 Z" fill="#5fb3a8" opacity=".6"/>
-        <path d="M40 150 C 90 130, 150 134, 200 140 S 270 128, 300 132 L 300 150 Z" fill="#2e8a86"/></svg>`;
+        <path d="M0 150 C 50 118, 100 120, 150 128 S 250 112, 300 118 L 300 150 Z" style="fill:var(--sc-w1)" opacity=".6"/>
+        <path d="M40 150 C 90 130, 150 134, 200 140 S 270 128, 300 132 L 300 150 Z" style="fill:var(--sc-w2)"/></svg>`;
     const card = `<section class="card voy-card">
       <div class="voy-row">
         <div class="voy-l">

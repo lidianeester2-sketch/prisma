@@ -6,7 +6,11 @@
   P.mounts = P.mounts || {};
 
   const THEMES = [
-    ['zarpa', 'Zarpa', 'Areia, mar e pôr do sol (padrão)'],
+    ['zarpa', 'Areia', 'Areia, mar e coral (padrão)'],
+    ['pordosol', 'Pôr do sol', 'Laranja e carvão, como gravura ⭐'],
+    ['noite', 'Noite estrelada', 'Escuro, com linhas douradas ⭐'],
+    ['altomar', 'Alto-mar', 'Azul profundo e velas brancas ⭐'],
+    ['pergaminho', 'Pergaminho', 'Carta náutica antiga ⭐'],
     ['prisma', 'Lavanda', 'Claro, com lilás'],
     ['menta', 'Menta', 'Claro, com verde'],
     ['malva', 'Malva', 'Tons rosados e terrosos'],
@@ -152,7 +156,7 @@
         </div>
       </section>
 
-      <p class="credits">Zarpa · versão 51 · Desenvolvido por Lidiane Ester Pereira Florêncio<br><a href="#privacidade">Privacidade</a> · <a href="#termos">Termos de uso</a><br><button class="link" type="button" data-act="repair">Atualizar o app (baixa a versão mais nova; seus dados ficam)</button></p>
+      <p class="credits">Zarpa · versão 54 · Desenvolvido por Lidiane Ester Pereira Florêncio<br><a href="#privacidade">Privacidade</a> · <a href="#termos">Termos de uso</a><br><button class="link" type="button" data-act="repair">Atualizar o app (baixa a versão mais nova; seus dados ficam)</button></p>
     </div>`;
   };
 
