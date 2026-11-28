@@ -122,6 +122,30 @@
       ${inTxt ? `<span class="now-pill">${inTxt}</span>` : ''}</button>`;
   };
 
+  /* ---------------- mini cartões do Painel no celular: aula · hábito · portos ---------------- */
+  P.miniRow = () => {
+    const out = [], today = P.today();
+    const nc = P.areasOn().includes('faculdade') ? P.nextClass() : null;
+    if (nc) {
+      const when = nc.offset === 0 ? 'Aula hoje' : nc.offset === 1 ? 'Aula amanhã' : 'Aula ' + P.DOW_LONG[P.parse(nc.day).getDay()].split('-')[0].slice(0, 3) + '.';
+      out.push(`<button type="button" class="mini m-aula" data-act="openItem" data-id="${nc.item.id}"><span class="mini-h"><span class="mini-ic" aria-hidden="true">${P.IC.estudos}</span>${esc(when)}</span><b class="mini-big">${esc(nc.start)}</b><span class="mini-t">${esc(nc.item.title)}</span></button>`);
+    }
+    const habits = S.all('habits').sort((a, b) => a.order - b.order);
+    if (habits.length) {
+      const hb = habits.find(h => !h.checks?.[today]) || habits[0];
+      const on = !!hb.checks?.[today], ws = P.weekStart(today);
+      const week = Array.from({ length: 7 }, (_, i) => P.addDays(ws, i));
+      const n = week.filter(d => d <= today && hb.checks?.[d]).length;
+      out.push(`<button type="button" class="mini m-hab ${on ? 'on' : ''}" data-act="toggleHabit" data-id="${hb.id}" aria-pressed="${on}" aria-label="${esc(hb.name || hb.title || 'Hábito')}: ${on ? 'feito hoje' : 'marcar como feito hoje'} · ${n} de 7 dias nesta semana"><span class="mini-h"><span class="mini-ic" aria-hidden="true">${P.IC.pulse}</span>Hábito</span><b class="mini-name">${esc(hb.name || hb.title || '')}</b><span class="mini-dots" aria-hidden="true">${week.map(d => `<i class="${hb.checks?.[d] ? 'on' : ''} ${d === today ? 'today' : ''}"></i>`).join('')}</span><span class="mini-s">${on ? 'feito hoje ✓' : 'toque para marcar'}</span></button>`);
+    } else out.push(`<button type="button" class="mini m-hab" data-act="manageHabits"><span class="mini-h"><span class="mini-ic" aria-hidden="true">${P.IC.pulse}</span>Hábito</span><b class="mini-name">Criar um hábito</b><span class="mini-s">pequenas rotinas</span></button>`);
+    const v = P.voy?.on?.() ? P.voy.active() : null;
+    if (v) {
+      const n = (v.reached || []).filter(p => p < 100).length, wx = P.voy.weather();
+      out.push(`<button type="button" class="mini m-port" data-act="voyToggle" aria-label="Portos: ${n} de 4 alcançados. ${esc(wx.label)}. Ver detalhes da viagem"><span class="mini-h"><span class="mini-ic" aria-hidden="true">${P.IC.anchor}</span>Portos</span><b class="mini-big">${n} de 4</b><span class="mini-s">${['☀️', '🌬️', '⛈️'][wx.level]} ${esc(wx.label.toLowerCase())}</span><span class="mini-chev" aria-hidden="true">${P.IC.chev}</span></button>`);
+    }
+    return out.length ? `<div class="mini-row n${out.length}" role="group" aria-label="Resumo do dia">${out.join('')}</div>` : '';
+  };
+
   /* ---------------- hábitos ---------------- */
   P.habitsBlock = (title = 'Hábitos de hoje') => {
     const today = P.today(), wsDay = P.weekStart(today);
@@ -240,7 +264,7 @@
       <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1><p class="lede big">${lede}</p>${P.phrase ? `<p class="hello-quip">“${esc(P.phrase())}”</p>` : ''}
       <a class="head-helm" href="#ajustes" aria-label="Ajustes">${P.IC.helm}</a></header>
     ${cab ? cab.card : ''}
-    <div class="pg-grid ${side ? '' : 'solo'}">${priBlock(pri)}${side ? `<div class="pg-side">${side}</div>` : ''}</div>
+    <div class="pg-grid ${side ? '' : 'solo'}">${priBlock(pri)}${P.miniRow()}${side ? `<div class="pg-side">${side}</div>` : ''}</div>
     ${worlds.length ? `<div class="wcards n${worlds.length}" role="group" aria-label="Seus mundos">${worlds.map(worldCard).join('')}</div>` : ''}
     <section class="card"><div class="card-head"><h2>Sua semana</h2><span class="count">tudo junto</span><button class="link" type="button" data-act="go" data-to="agenda">Agenda completa →</button></div>${weekList()}</section>`;
   };

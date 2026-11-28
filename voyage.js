@@ -302,7 +302,11 @@
     voyShip: el => P_.shipSheet(el?.dataset?.voy),
     voyPlan: () => P_.plan(),
     voyHow: () => P_.how(),
-    voyToggle: () => { P.ls.set('prisma2:voyOpen', !P.ls.get('prisma2:voyOpen', false)); P.render(); },
+    voyToggle: el => {
+      const fromMini = el?.classList?.contains('mini');
+      P.ls.set('prisma2:voyOpen', fromMini ? true : !P.ls.get('prisma2:voyOpen', false)); P.render();
+      if (fromMini) setTimeout(() => document.querySelector('.voy-card')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 60);
+    },
     voyEnd: async () => { const v = P_.active(); if (!v) return; if (await P.ask(`Encerrar a viagem rumo à ${v.dest}? O navio vai para o Estaleiro do jeito que está e começamos outra.`, 'Encerrar viagem', false)) P_.end(); },
     voyExtend: el => P_.extend(+el.dataset.d),
     voyAnchorOk: () => { P.ls.del('prisma2:anchored'); P.render(); },

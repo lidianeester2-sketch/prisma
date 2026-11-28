@@ -22,7 +22,7 @@
     const meta = t.kind === 'transferencia' ? `${acc?.name || '?'} → ${to?.name || '?'}` : [cat?.name, acc?.name, t.kind === 'despesa' ? F.METHODS[t.method] : null].filter(Boolean).join(' · ');
     return `<button type="button" class="row as-btn fin-row st-row-${st}" data-act="finTx" data-id="${t.id}">
       <span class="fin-dot k-${t.kind}" aria-hidden="true"></span>
-      <span class="row-main as-text"><span class="row-title">${esc(t.desc)}</span><span class="row-meta">${esc(meta)}${st !== 'realizado' ? ` · <b class="st-${st}">${F.STATUS_LABEL[st]}</b>` : ''}${t.certainty === 'estimado' ? ' · estimado' : ''}</span></span>
+      <span class="row-main as-text"><span class="row-title">${esc(t.desc)}</span><span class="row-meta">${esc(meta)}${st !== 'realizado' ? ` · <b class="st-${st}">${(F.STATUS_LABEL[st] || st)}</b>` : ''}${t.certainty === 'estimado' ? ' · estimado' : ''}</span></span>
       <span class="fin-amt ${sign > 0 ? 'in' : ''} ${st === 'cancelado' ? 'cancel' : ''}">${sign === 0 ? F.money(t.amount) : F.money(sign * t.amount, { plus: sign > 0 })}</span>
     </button>`;
   };
@@ -112,7 +112,7 @@
         <li>Quando o salário cair, lance em <b>+ Lançar</b> e o app monta o plano do ciclo</li>
       </ol></section>` : ''}
 
-    <section class="fin-hero tone-${tone}">
+    <section class="fin-hero tone-${tone}">${P.art?.vault ? `<span class="hero-art" aria-hidden="true">${P.art.vault()}</span>` : ''}
       <span class="eyebrow">Quanto posso gastar até ${endTxt}</span>
       <div class="fin-big">${F.money(s.canSpend)}</div>
       <div class="fin-sub">${s.canSpend > 0 ? `≈ ${F.money(s.perDay)} por dia · ` : ''}${s.daysLeft} dia${s.daysLeft === 1 ? '' : 's'} até o salário (${F.date(s.cycle.nextPay)})</div>

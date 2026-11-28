@@ -50,7 +50,13 @@
     const y = window.scrollY;
     try {
       if (typeof P.views[route] !== 'function') throw new Error(`A tela "${route}" não carregou. Provavelmente falta o arquivo ${route === 'ajustes' ? 'settings.js' : route.startsWith('fin') ? 'fin-views.js' : 'views.js'} no GitHub.`);
-      view.innerHTML = (route.startsWith('fin') && P.finSubnav ? P.finSubnav(route) : '') + P.views[route]();
+      let html = P.views[route]();
+      // Financeiro: o cabeçalho vira a faixa do "Cofre do contramestre", com o baú desenhado
+      if (route.startsWith('fin') && P.finSubnav) {
+        html = html.replace(/<header class="page-head([^"]*)"([^>]*)>/, (m, c, rest) => `<header class="page-head fin-band${c}"${rest}>${P.art?.vault ? P.art.vault() : ''}`);
+        html = P.finSubnav(route) + html;
+      }
+      view.innerHTML = html;
       P.mounts?.[route]?.(view);
     } catch (err) {
       console.error(err);

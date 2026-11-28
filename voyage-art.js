@@ -146,5 +146,43 @@
       <path d="${A.wave(0, W, 112, 2.5, 90, 1.2, H)}" style="fill:var(--sc-w3)"/>
     </svg>`;
   };
+
+  /* ---------------- baú do contramestre (faixa do Financeiro) ---------------- */
+  A.vault = () => {
+    const gb = uid('vb'), gl = uid('vl'), gc = uid('vc');
+    const coin = (x, y, r = 7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${gc})"/><circle cx="${x}" cy="${y}" r="${f(r * .6)}" fill="none" style="stroke:color-mix(in srgb, var(--sc-gold) 60%, #7a4a10)" stroke-width="1"/>`;
+    return `<svg class="fin-art" viewBox="0 0 220 130" aria-hidden="true"><defs>${lin(gb, 'var(--sc-trunk)', 'color-mix(in srgb, var(--sc-trunk) 60%, #000)')}${lin(gl, 'color-mix(in srgb, var(--sc-trunk) 80%, #fff)', 'var(--sc-trunk)')}${lin(gc, 'color-mix(in srgb, var(--sc-gold) 70%, #fff)', 'var(--sc-gold)')}</defs>
+      <circle cx="120" cy="64" r="56" style="fill:var(--sc-gold)" opacity=".12"/>
+      ${A.sea(220, 130, 104, { amp: 3.5, span: .7 })}
+      <g transform="translate(78 44)">
+        <path d="M6 20 Q44 -12 82 20 Z" fill="url(#${gl})"/>
+        <path d="M2 20 Q44 -16 86 20" fill="none" style="stroke:var(--sc-gold)" stroke-width="3"/>
+        ${coin(28, 14, 6)}${coin(44, 8, 7)}${coin(60, 14, 6)}
+        <rect x="2" y="20" width="84" height="44" rx="6" fill="url(#${gb})"/>
+        <rect x="16" y="20" width="7" height="44" style="fill:var(--sc-gold)" opacity=".9"/><rect x="65" y="20" width="7" height="44" style="fill:var(--sc-gold)" opacity=".9"/>
+        <rect x="35" y="28" width="18" height="18" rx="4" style="fill:var(--sc-gold)"/><circle cx="44" cy="35" r="2.6" style="fill:color-mix(in srgb, var(--sc-trunk) 60%, #000)"/><rect x="43" y="36" width="2" height="5" style="fill:color-mix(in srgb, var(--sc-trunk) 60%, #000)"/>
+      </g>
+      ${coin(70, 108, 6)}${coin(172, 104, 7)}${coin(186, 110, 5)}
+      <path d="M40 30 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z M190 24 l1.6 -4 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6z" style="fill:var(--sc-gold)"/>
+    </svg>`;
+  };
+
+  /* ---------------- jornada das dívidas: o navio rumo à Ilha da Liberdade ---------------- */
+  A.journey = pct => {
+    const W = 340, H = 86, t = Math.max(0, Math.min(1, pct / 100));
+    const x0 = 34, x1 = 284, at = q => x0 + (x1 - x0) * q;
+    const sky = uid('js');
+    return `<svg class="journey-art" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${lin(sky, 'var(--sc-strip1)', 'var(--sc-strip2)')}</defs>
+      <rect width="${W}" height="${H}" fill="url(#${sky})"/>
+      ${A.cloud(110, 16, .55, .8)}${A.cloud(230, 12, .45, .7)}
+      <line x1="${x0}" y1="40" x2="${x1}" y2="40" style="stroke:var(--sc-route2)" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+      <line x1="${x0}" y1="40" x2="${f(at(t))}" y2="40" style="stroke:var(--sc-route)" stroke-width="3" stroke-linecap="round"/>
+      ${[25, 50, 75].map(m => { const x = f(at(m / 100)), on = pct >= m; return `<g transform="translate(${x} 40)"><circle r="6" style="fill:${on ? 'var(--sc-route)' : 'var(--sc-port)'};stroke:var(--sc-route)" stroke-width="2"/>${on ? '<path d="M-2.6 0 l1.8 1.8 l3.6 -3.8" fill="none" style="stroke:var(--sc-port)" stroke-width="1.6" stroke-linecap="round"/>' : ''}</g>`; }).join('')}
+      ${A.island(306, 66, .55)}
+      ${A.sea(W, H, 64, { amp: 2.6, span: .9 })}
+      <g transform="translate(${f(Math.max(26, at(t) - 4))} 66) scale(.5)">${A.ship(t >= 1 ? 5 : 4, {})}</g>
+      <path d="${A.wave(0, W, 78, 2, 80, 1, H)}" style="fill:var(--sc-w3)"/>
+    </svg>`;
+  };
   const esc = s => P.esc(s);
 })();

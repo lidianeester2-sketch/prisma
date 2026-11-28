@@ -267,8 +267,8 @@
   const statusPill = st => `<span class="dv-st st-${st}">${D.STATUS[st]}</span>`;
   function journeyBar(o) {
     return `<div class="journey" role="img" aria-label="Jornada: ${pct(o.pct)} quitado">
-      <div class="journey-track"><div class="journey-fill" style="width:${Math.min(100, o.pct)}%"></div>${[25, 50, 75].map(m => `<i class="journey-mark ${o.pct >= m ? 'on' : ''}" style="left:${m}%"></i>`).join('')}</div>
-      <div class="journey-legend"><span>início</span><span>25%</span><span>50%</span><span>75%</span><span>livre</span></div></div>`;
+      ${P.art?.journey ? `<div class="journey-sea">${P.art.journey(o.pct)}</div>` : `<div class="journey-track"><div class="journey-fill" style="width:${Math.min(100, o.pct)}%"></div>${[25, 50, 75].map(m => `<i class="journey-mark ${o.pct >= m ? 'on' : ''}" style="left:${m}%"></i>`).join('')}</div>`}
+      <div class="journey-legend"><span>cais</span><span>25%</span><span>50%</span><span>75%</span><span>ilha da liberdade</span></div></div>`;
   }
   const dots = a => `<div class="dv-dots" aria-hidden="true">${a.parts.map(p => `<i class="d-${D.partStatus(p, P.today())}"></i>`).join('')}</div>`;
   function acordoCard(a) {
