@@ -156,11 +156,57 @@
         </div>
       </section>
 
-      <p class="credits">Zarpa · versão 57 · Desenvolvido por Lidiane Ester Pereira Florêncio<br><a href="#privacidade">Privacidade</a> · <a href="#termos">Termos de uso</a><br><button class="link" type="button" data-act="repair">Atualizar o app (baixa a versão mais nova; seus dados ficam)</button></p>
+      <p class="credits">Zarpa · versão 58 · Desenvolvido por Lidiane Ester Pereira Florêncio<br><a href="#privacidade">Privacidade</a> · <a href="#termos">Termos de uso</a><br><button class="link" type="button" data-act="repair">Atualizar o app (baixa a versão mais nova; seus dados ficam)</button></p>
     </div>`;
   };
 
+  /* ---------------- celular: Ajustes em menu (uma seção por vez) ---------------- */
+  const SEC = {
+    'Sua conta': ['Conta', '👤', 'k1'], 'Sincronização': ['Conta', '🔄', 'k1'], 'Seu plano': ['Conta', '⭐', 'k3'],
+    'Você': ['Você e o app', '🙂', 'k2'], 'Seu foco': ['Você e o app', '🎯', 'k4'], 'Aparência': ['Você e o app', '🎨', 'k5'], 'Modo viagem ⛵': ['Você e o app', '⛵', 'k1'], 'Notificações': ['Você e o app', '🔔', 'k3'],
+    'Calendário acadêmico': ['Estudos e leitura', '🗓️', 'k2'], 'Trilha de estudo': ['Estudos e leitura', '🧭', 'k4'], 'Metas de leitura': ['Estudos e leitura', '📚', 'k5'],
+    'Finanças': ['Dinheiro', '💰', 'k4'], 'Seus dados': ['Conta', '💾', 'k2']
+  };
+  const HINT = st => ({
+    'Aparência': () => ({ zarpa: 'Areia', pordosol: 'Pôr do sol', noite: 'Noite estrelada', altomar: 'Alto-mar', pergaminho: 'Pergaminho', prisma: 'Lavanda', escuro: 'Escuro', auto: 'Automático', menta: 'Menta', malva: 'Malva', sol: 'Sol' })[st.theme] || '',
+    'Modo viagem ⛵': () => (st.voyage?.on === false ? 'desligado' : 'ligado'),
+    'Você': () => st.name || '',
+    'Seu plano': () => ({ premium: 'Premium', beta: 'Beta (tudo liberado)', free: 'Grátis' })[P.premium?.plan?.()] || ''
+  });
+  P.ui.setSec = P.ui.setSec || null;
+  addEventListener('hashchange', () => { if (!location.hash.startsWith('#ajustes')) P.ui.setSec = null; });
+  const buildIndex = root => {
+    const wrap = root.querySelector('.settings'); if (!wrap) return;
+    const st = S.settings(), hints = HINT(st);
+    const secs = [...wrap.querySelectorAll(':scope > section.set')].filter(x => !x.classList.contains('is-hidden'));
+    const groups = [];
+    secs.forEach((sec, i) => {
+      const title = sec.querySelector('h2')?.textContent.trim() || 'Seção';
+      const [g, ic, k] = SEC[title] || ['Outros', '•', 'k1'];
+      sec.dataset.sec = 's' + i;
+      let grp = groups.find(x => x.g === g); if (!grp) groups.push(grp = { g, items: [] });
+      grp.items.push({ id: 's' + i, title: title.replace(' ⛵', ''), ic, k, hint: hints[title]?.() || '' });
+      if (!sec.querySelector('.set-back')) sec.insertAdjacentHTML('afterbegin', '<button type="button" class="set-back" data-setback>‹ Ajustes</button>');
+    });
+    wrap.insertAdjacentHTML('afterbegin', `<nav class="set-index" aria-label="Seções dos ajustes">${groups.map(gr => `<div class="si-group"><span class="si-gt">${esc(gr.g)}</span><div class="si-list">${gr.items.map(it => `<button type="button" class="si-row" data-setsec="${it.id}"><span class="si-ic ${it.k}" aria-hidden="true">${it.ic}</span><span class="si-t">${esc(it.title)}</span>${it.hint ? `<span class="si-h">${esc(it.hint)}</span>` : ''}<span class="si-chev" aria-hidden="true">›</span></button>`).join('')}</div></div>`).join('')}</nav>`);
+    const cur = P.ui.setSec && wrap.querySelector(`[data-sec="${P.ui.setSec}"]`) ? P.ui.setSec : null;
+    wrap.classList.add('has-index'); wrap.classList.toggle('sec-open', !!cur);
+    secs.forEach(x => x.classList.toggle('cur', x.dataset.sec === cur));
+    const head = root.querySelector('.page-head'); if (head) head.classList.toggle('sec-hide', !!cur);
+    wrap.addEventListener('click', e => {
+      const open = e.target.closest('[data-setsec]'), back = e.target.closest('[data-setback]');
+      if (!open && !back) return;
+      P.ui.setSec = open ? open.dataset.setsec : null;
+      wrap.classList.toggle('sec-open', !!open); head?.classList.toggle('sec-hide', !!open);
+      secs.forEach(x => x.classList.toggle('cur', !!open && x.dataset.sec === open.dataset.setsec));
+      scrollTo(0, 0);
+      const target = open ? wrap.querySelector(`[data-sec="${open.dataset.setsec}"] .set-back`) : wrap.querySelector(`[data-setsec="${back?.closest('section')?.dataset.sec}"]`);
+      target?.focus({ preventScroll: true });
+    });
+  };
+
   P.mounts.ajustes = root => {
+    buildIndex(root);
     const f = sel => root.querySelector(`[data-form="${sel}"]`);
     f('profile') && (f('profile').onsubmit = e => { e.preventDefault(); S.setSettings({ name: e.target.name.value.trim(), ...(e.target.semesterEnd ? { semesterEnd: e.target.semesterEnd.value || null } : {}) }); P.toast('Salvo ✓'); });
     f('reading') && (f('reading').onsubmit = e => {
