@@ -179,6 +179,47 @@
     if (!materiais.length && !desafios.length) return { ok: false, erro: 'A IA não trouxe materiais desta vez.' };
     return { ok: true, materiais, desafios };
   }
+  function validaComentario(raw) {
+    const o = parseJSON(raw); if (!o) return null;
+    const r = { bom: cut(o.bom, 400), faltou: cut(o.faltou, 400), pergunta: cut(o.pergunta, 300) };
+    return r.bom || r.faltou || r.pergunta ? r : null;
+  }
+  // recalcular: só o trecho pendente; "origem" aponta para a parada pendente (1, 2, …) que foi mantida/ajustada
+  function validaRecalc(raw, nPend) {
+    const o = parseJSON(raw); if (!o) return { ok: false, erro: 'A resposta da IA veio incompleta.' };
+    if (o.recusa) return { ok: false, erro: cut(o.recusa, 300) };
+    const used = new Set();
+    const paradas = (Array.isArray(o.paradas) ? o.paradas : []).map(p => {
+      let org = Number.isInteger(+p?.origem) && p?.origem !== null && p?.origem !== '' ? +p.origem - 1 : null;
+      if (org !== null && (org < 0 || org >= nPend || used.has(org))) org = null;
+      if (org !== null) used.add(org);
+      return { origem: org, nome: cut(p?.nome, 80), objetivo: cut(p?.objetivo, 180), descricao: cut(p?.descricao, 600), conteudos: (Array.isArray(p?.conteudos) ? p.conteudos : []).map(c => cut(c, 100)).filter(Boolean).slice(0, 6), minutos: Math.max(0, Math.min(6000, Math.round(+p?.minutos || 0))) };
+    }).filter(p => p.nome && (p.objetivo || p.descricao)).slice(0, 12);
+    if (!paradas.length) return { ok: false, erro: 'A IA não trouxe uma rota nova desta vez.' };
+    return { ok: true, paradas, resumo: cut(o.resumo, 400) };
+  }
+  function validaCarta(raw) {
+    const o = parseJSON(raw); if (!o) return null;
+    const carta = cut(o.carta, 1600); if (carta.length < 40) return null;
+    const arr = (v, n, k) => (Array.isArray(v) ? v : []).map(x => cut(x, n)).filter(Boolean).slice(0, k);
+    return { carta, aprendizados: arr(o.aprendizados, 200, 5), proximos: arr(o.proximos, 100, 3) };
+  }
+  /* Ritmo: quanto falta no tempo disponível e se a navegação está em dia.
+     Usa os minutos estimados das paradas pendentes (sem estimativa: 90 min cada). */
+  function ritmo(paradas, disp, zarpouEm, now = Date.now()) {
+    const list = (paradas || []).filter(p => !p.removida);
+    const perW = perWeek(disp); if (!list.length || !perW) return null;
+    const min = p => p.minutos > 0 ? p.minutos : 90;
+    const total = list.reduce((t, p) => t + min(p), 0);
+    const falta = list.filter(p => !p.concluida).reduce((t, p) => t + min(p) * (1 - 0.8 * ((p.desafios || []).length ? (p.desafios.filter(d => d.feito).length / p.desafios.length) : 0)), 0);
+    const semanas = Math.ceil(falta / perW * 10) / 10;
+    let status = null;
+    if (zarpouEm && now - zarpouEm > 3 * 864e5) {
+      const esperado = Math.min(1, ((now - zarpouEm) / (7 * 864e5)) * perW / total), feito = 1 - falta / total;
+      status = feito >= esperado + 0.1 ? 'adiantada' : feito >= esperado - 0.15 ? 'em dia' : 'atrasada';
+    }
+    return { falta: Math.round(falta), semanas, status };
+  }
   function validaOpcoes(raw) {
     const o = parseJSON(raw); if (!o) return null;
     const arr = (v, n, k) => (Array.isArray(v) ? v : []).map(x => cut(x, n)).filter(Boolean).slice(0, k);
@@ -188,7 +229,7 @@
   // links de busca para um material sugerido (nada de link inventado: só a busca)
   const buscaUrl = m => { const q = encodeURIComponent(m.busca || m.titulo || ''); return ['videos', 'podcasts', 'documentarios'].includes(m.cat) && m.cat !== 'podcasts' ? `https://www.youtube.com/results?search_query=${q}` : m.cat === 'livros' ? `https://www.google.com/search?tbm=bks&q=${q}` : m.cat === 'pesquisas' ? `https://scholar.google.com/scholar?q=${q}` : `https://www.google.com/search?q=${q}`; };
 
-  const api = { CATS, TIPOS, parseJSON, validaRota, validaOpcoes, validaDetalhe, buscaUrl, TERRITORIOS, PARTIDAS, STEPS, STATUS, norm, match, ctx, perWeek, fmtMin, dispTxt, stepOk, progress, ativa };
+  const api = { CATS, TIPOS, parseJSON, validaRota, validaOpcoes, validaDetalhe, validaComentario, validaRecalc, validaCarta, ritmo, buscaUrl, TERRITORIOS, PARTIDAS, STEPS, STATUS, norm, match, ctx, perWeek, fmtMin, dispTxt, stepOk, progress, ativa };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) { root.P = root.P || {}; root.P.expCore = api; }
 })(typeof window !== 'undefined' ? window : null);

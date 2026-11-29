@@ -54,6 +54,7 @@
           <div class="xp-pct"><b>${pr.pct}%</b><span>da rota</span></div>
           <span class="xp-bar" role="img" aria-label="${pr.pct}% da rota"><i style="width:${pr.pct}%"></i></span>
           <p class="xp-meta">${pr.feitas} de ${pr.total} paradas · ${pr.desafiosFeitos} de ${pr.desafios} desafios${pend ? ` · <b>${pend} pendente${pend > 1 ? 's' : ''}</b>` : ''}</p>
+          ${ritmoTxt(e, ps)}
           ${e.status === 'concluida' ? '<p class="xp-note">Destino alcançado. Uma nova jornada pode começar.</p>'
             : e.status === 'pausada' ? `<div class="xp-actions"><button class="btn primary" type="button" data-act="expResume">Retomar expedição</button></div>`
             : pr.atual ? `<div class="xp-actions"><button class="btn primary" type="button" data-act="expContinue" data-id="${pr.atual.id}">Continuar de onde parei</button><span class="xp-next">${esc(pr.atual.nome)}</span></div>`
@@ -63,7 +64,17 @@
           ${X.aiReady?.() ? '' : '<p class="xp-aihint">Para a IA propor a rota, entre na sua conta em Ajustes.</p>'}</div></section>`}
       ${ps.length ? `<section class="exp-sec"><h2 class="exp-sec-h">Rota <span class="count">${ps.length}</span></h2>${rota}
         ${e.status !== 'concluida' ? '<button class="link xr-add" type="button" data-act="expStopNew">+ Adicionar parada</button>' : ''}</section>` : ''}
+      ${X.cartaBlock ? X.cartaBlock(e) : ''}
       ${P.views.expDiaryBlock ? P.views.expDiaryBlock(e) : ''}`;
+  };
+
+  // ritmo: quanto falta no tempo que a pessoa tem, e se está em dia
+  const ritmoTxt = (e, ps) => {
+    if (e.status === 'concluida' || e.status === 'rota') return '';
+    const r = E.ritmo(ps, e.disponibilidade, e.zarpouEm); if (!r || !r.falta) return '';
+    const sem = r.semanas <= 1 ? 'cerca de 1 semana' : `cerca de ${Math.round(r.semanas)} semanas`;
+    const st = e.status === 'pausada' ? '' : r.status === 'adiantada' ? ' Você está adiantada, vento a favor.' : r.status === 'atrasada' ? ' O ritmo ficou para trás; dá para recalcular a rota no menu.' : r.status === 'em dia' ? ' Você está em dia.' : '';
+    return `<p class="xp-ritmo"><span aria-hidden="true">⏳</span> No seu ritmo, faltam ${sem}.${st}</p>`;
   };
 
   /* ---------------- menu da expedição ---------------- */
@@ -74,6 +85,7 @@
       render: () => `<div class="list">
         ${it('destino', '🧭', 'Editar destino')}
         ${it('disp', '⏳', 'Atualizar disponibilidade', esc(E.dispTxt(e.disponibilidade)))}
+        ${X.aiReady?.() && e.status !== 'concluida' && X.paradas(e.id).some(p => !p.concluida) ? it('recalc', '✦', 'Recalcular a rota', 'a IA ajusta o que falta; você revisa') : ''}
         ${it('respostas', '📋', 'Ver respostas da partida')}
         ${e.status === 'navegando' ? it('pausar', '⚓', 'Pausar expedição', 'ancora sem perder nada') : ''}
         ${e.status === 'pausada' ? it('retomar', '⛵', 'Retomar expedição') : ''}
@@ -82,7 +94,7 @@
       mount: api => api.body.addEventListener('click', ev => {
         const b = ev.target.closest('[data-m]'); if (!b) return;
         const m = b.dataset.m; api.close();
-        setTimeout(() => ({ destino: editDestino, disp: editDisp, respostas: () => X.open(e.id), pausar: pause, retomar: resume, reabrir: resume, finalizar: finish, excluir: del })[m]?.(), 230);
+        setTimeout(() => ({ recalc: () => X.aiRecalc?.(e.id), destino: editDestino, disp: editDisp, respostas: () => X.open(e.id), pausar: pause, retomar: resume, reabrir: resume, finalizar: finish, excluir: del })[m]?.(), 230);
       }) });
   };
 
@@ -93,7 +105,9 @@
       render: () => `<form class="form" data-f><label class="field"><span class="field-label">Onde você deseja chegar?</span><textarea name="d" rows="3" maxlength="160" required>${esc(e.destino)}</textarea></label>
         ${has ? '<p class="hint">As paradas continuam como estão. Se o novo destino pedir outro caminho, você ajusta a rota quando quiser.</p>' : ''}
         <div class="form-actions"><button class="btn primary" type="submit">Salvar destino</button></div></form>`,
-      mount: api => { api.body.querySelector('[data-f]').onsubmit = ev => { ev.preventDefault(); const v = ev.target.d.value.trim(); if (v.length < 3) return P.toast('Escreva o destino.'); S.put('exp', { ...cur(), destino: v }); api.close(); P.toast('Destino atualizado.'); }; } });
+      mount: api => { api.body.querySelector('[data-f]').onsubmit = ev => { ev.preventDefault(); const v = ev.target.d.value.trim(); if (v.length < 3) return P.toast('Escreva o destino.'); S.put('exp', { ...cur(), destino: v }); api.close(); P.toast('Destino atualizado.');
+          if (has && X.aiReady?.() && X.paradas(cur().id).some(p => !p.concluida)) setTimeout(async () => { if (await P.ask('Quer que a IA proponha ajustes nas paradas que faltam para o novo destino? Você revisa antes de valer.', 'Propor ajustes', false)) X.aiRecalc?.(cur().id, 'O destino mudou para: ' + v); }, 500);
+        }; } });
   }
 
   function editDisp() {
@@ -125,6 +139,7 @@
     if (!(await P.ask(left ? `Ainda ${left === 1 ? 'falta 1 parada' : `faltam ${left} paradas`}. Finalizar a expedição mesmo assim? Nada é apagado, e dá para reabrir depois.` : 'Todas as paradas foram concluídas. Finalizar a expedição?', 'Finalizar', false))) return;
     S.put('exp', { ...cur(), status: 'concluida', concluidaEm: Date.now() });
     P.toast('Destino alcançado. Uma nova jornada pode começar.');
+    if (X.aiReady?.() && !cur().carta) setTimeout(() => X.aiCarta?.(e.id), 900);
     if (!left) setTimeout(() => P.fin?.confetti?.(1.4), 200);
   }
   async function del() {
@@ -162,6 +177,30 @@
       } });
   };
 
+  /* ---------------- levar a parada para a agenda ---------------- */
+  const taskOf = p => { const t = p.taskId && S.get('tasks', p.taskId); return t && !t.deleted ? t : null; };
+  const agendaBtn = p => { if (p.concluida) return ''; const t = taskOf(p); return t ? `<button class="link" type="button" data-act="expAgenda" data-id="${p.id}">📅 Na agenda: ${t.due ? P.fmtDate(t.due) : 'sem data'}</button>` : `<button class="link" type="button" data-act="expAgenda" data-id="${p.id}">📅 Levar para a agenda</button>`; };
+  X.toAgenda = stopId => {
+    const p = S.get('exp_parada', stopId); if (!p) return; const e = S.get('exp', p.expId); const t0 = taskOf(p);
+    P.sheet({ title: t0 ? 'Parada na agenda' : 'Levar para a agenda', kicker: esc(p.nome),
+      render: () => `<form class="form" data-f><label class="field"><span class="field-label">Em que dia você navega por esta parada?</span><input type="date" name="d" required value="${t0?.due || P.today()}" min="${P.today()}"></label>
+        <p class="hint">Vira uma tarefa com etapas (os materiais que faltam ver e os desafios abertos). Ela aparece no Painel, na agenda e nos lembretes.</p>
+        <div class="form-actions split">${t0 ? '<button class="btn ghost danger-t" type="button" data-rm>Tirar da agenda</button>' : ''}<span class="grow"></span><button class="btn primary" type="submit">${t0 ? 'Salvar data' : 'Levar para a agenda'}</button></div></form>`,
+      mount: api => {
+        api.body.querySelector('[data-f]').onsubmit = ev => {
+          ev.preventDefault(); const due = ev.target.d.value; if (!due) return;
+          const cur = S.get('exp_parada', stopId), tk = taskOf(cur);
+          if (tk) { S.put('tasks', { ...tk, due, steps: (tk.steps || []).map(st => ({ ...st, date: st.done ? st.date : due })) }); api.close(); P.toast(`Parada marcada para ${P.fmtDate(due)}.`); return; }
+          const steps = [...(cur.materiais || []).filter(m => !m.visto).slice(0, 4).map(m => ({ id: P.uid(), label: `Ver: ${m.titulo}`, date: due, done: false })),
+            ...(cur.desafios || []).filter(d => !d.feito).map(d => ({ id: P.uid(), label: `Desafio: ${d.enunciado.slice(0, 70)}${d.enunciado.length > 70 ? '…' : ''}`, date: due, done: false }))];
+          const t = S.put('tasks', { title: `${cur.nome} · ${e?.territorio || 'Expedição'}`, kind: 'tarefa', due, done: false, steps, area: null, expId: cur.expId, paradaId: cur.id, notes: `Parada da expedição “${e?.destino || ''}”.` });
+          putStop({ ...S.get('exp_parada', stopId), taskId: t.id }); api.close(); P.toast(`Parada na agenda: ${P.fmtDate(due)}.`);
+        };
+        const rm = api.body.querySelector('[data-rm]');
+        if (rm) rm.onclick = () => { const cur = S.get('exp_parada', stopId), tk = taskOf(cur); if (tk) S.remove('tasks', tk.id); putStop({ ...cur, taskId: null }); api.close(); P.toast('Parada tirada da agenda.'); };
+      } });
+  };
+
   const move = (id, dir) => {
     const e = cur(); const ord = X.ordered(e.id); const i = ord.findIndex(p => p.id === id), j = i + dir;
     if (i < 0 || j < 0 || j >= ord.length) return;
@@ -188,7 +227,7 @@
             ${p.descricao ? `<p class="xs-desc">${esc(p.descricao).replace(/\n/g, '<br>')}</p>` : ''}
             ${(p.conteudos || []).length ? `<div><span class="xs-lbl">Conteúdos</span><ul class="xs-cont">${p.conteudos.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
             ${!p.objetivo && !p.descricao && !(p.conteudos || []).length ? '<p class="calm">Sem descrição ainda.</p>' : ''}
-            <div class="xs-tools"><button class="link" type="button" data-act="expDiaryStop" data-exp="${p.expId}" data-id="${p.id}">✎ Registrar no diário</button><button class="link" type="button" data-edit>Editar parada</button>${idx > 0 ? '<button class="link" type="button" data-move="-1">Mover para antes</button>' : ''}${idx < ord.length - 1 ? '<button class="link" type="button" data-move="1">Mover para depois</button>' : ''}</div></div>`;
+            <div class="xs-tools">${agendaBtn(p)}<button class="link" type="button" data-act="expDiaryStop" data-exp="${p.expId}" data-id="${p.id}">✎ Registrar no diário</button><button class="link" type="button" data-edit>Editar parada</button>${idx > 0 ? '<button class="link" type="button" data-move="-1">Mover para antes</button>' : ''}${idx < ord.length - 1 ? '<button class="link" type="button" data-move="1">Mover para depois</button>' : ''}</div></div>`;
         } else if (t === 'materiais') {
           const used = CATS.filter(([k]) => ms.some(m => m.cat === k));
           const list = ui.filtro === 'todos' ? ms : ms.filter(m => m.cat === ui.filtro);
@@ -204,7 +243,8 @@
             ${ds.length ? ds.map((d, i) => `<article class="xd ${d.feito ? 'done' : ''}"><div class="xd-h"><span class="xd-tipo">${esc(d.tipo || 'Desafio')}</span>${d.feito ? '<span class="xd-ok">✓ concluído</span>' : ''}</div>
               <p class="xd-q">${esc(d.enunciado)}</p>
               <label class="field"><span class="field-label">Sua resposta</span><textarea rows="4" maxlength="4000" data-resp="${d.id}" placeholder="Anote o que fez, o que encontrou, o que concluiu">${esc(d.resposta || '')}</textarea></label>
-              <div class="xd-f"><button class="link danger-t" type="button" data-ddel="${d.id}">Excluir</button><span class="grow"></span><button class="btn ${d.feito ? 'ghost' : 'primary'} small" type="button" data-dok="${d.id}">${d.feito ? 'Desmarcar' : 'Marcar como concluído'}</button></div></article>`).join('') : '<p class="calm">Nenhum desafio ainda. Um desafio é uma atividade prática: analisar, resolver, pesquisar, criar.</p>'}
+              ${X.commentBox ? X.commentBox(p, d) : ''}
+              <div class="xd-f"><button class="link danger-t" type="button" data-ddel="${d.id}">Excluir</button><span class="grow"></span>${X.aiReady?.() ? `<button class="btn ghost small" type="button" data-act="expComment" data-stop="${p.id}" data-id="${d.id}">✦ ${d.comentario ? 'Novo comentário' : 'Pedir comentário'}</button>` : ''}<button class="btn ${d.feito ? 'ghost' : 'primary'} small" type="button" data-dok="${d.id}">${d.feito ? 'Desmarcar' : 'Marcar como concluído'}</button></div></article>`).join('') : '<p class="calm">Nenhum desafio ainda. Um desafio é uma atividade prática: analisar, resolver, pesquisar, criar.</p>'}
             ${ui.addDes ? `<form class="form xd-new" data-desf><label class="field"><span class="field-label">Tipo</span><select name="tipo">${TIPOS.map(x => `<option>${x}</option>`).join('')}</select></label>
               <label class="field"><span class="field-label">O que fazer</span><textarea name="enun" rows="3" maxlength="600" required placeholder="Ex.: Analise o Instagram de uma marca que você admira e liste 3 decisões de conteúdo"></textarea></label>
               <div class="form-actions"><button class="btn ghost" type="button" data-cancel>Cancelar</button><button class="btn primary" type="submit">Adicionar desafio</button></div></form>` : '<button class="btn ghost" type="button" data-adddes>+ Adicionar desafio</button>'}</div>`;
@@ -255,6 +295,7 @@
             const open = (p.desafios || []).filter(d => !d.feito).length;
             if (open && !(await P.ask(`${open === 1 ? 'Um desafio ainda está aberto' : `${open} desafios ainda estão abertos`}. Concluir a parada mesmo assim?`, 'Concluir', false))) return;
             save({ concluida: true, concluidaEm: Date.now() }); startIfNeeded(S.get('exp', p.expId));
+            { const tk = taskOf(p); if (tk && !tk.done) S.put('tasks', { ...tk, done: true, doneAt: Date.now() }); }
             const next = X.ordered(p.expId).find(x => !x.concluida);
             P.toast('Parada concluída. Seguimos viagem.');
             api.close();
@@ -301,6 +342,7 @@
     expStopNew: () => X.stopForm(),
     expContinue: el => { P.toast('Sua rota continua de onde você parou.'); X.stop(el.dataset.id); },
     expResume: () => resume(),
+    expAgenda: el => X.toAgenda(el.dataset.id),
     expFinish: () => finish()
   });
 })();

@@ -157,5 +157,146 @@
     return '';
   };
 
-  Object.assign(P.actions, { expDetail: el => X.aiDetail(el.dataset.id), expDetailMore: el => X.aiDetail(el.dataset.id, { mais: true }), expAI: () => { const id = P.ui.expCur; if (id) X.aiRoute(id); } });
+  const baseOf = e => ({ territorio: e.territorio, destino: e.destino, partida: (E.PARTIDAS.find(x => x.key === e.partida)?.label || ''), interesses: e.interesses || [], minSemana: E.perWeek(e.disponibilidade) });
+  const putStop = rec => S.put('exp_parada', rec);
+
+  /* ---------------- 1) comentário de bordo sobre a resposta de um desafio ---------------- */
+  const com = X._com = {};   // id do desafio → 'loading' | erro
+  X.commentBox = (p, d) => {
+    const st = com[d.id];
+    if (st === 'loading') return `<div class="xdet load" role="status"><span class="xdet-dot" aria-hidden="true"></span>A IA está lendo a sua resposta…</div>`;
+    if (st) return `<div class="xdet err"><span>${esc(st)}</span></div>`;
+    const c = d.comentario; if (!c) return '';
+    return `<aside class="xcom" aria-label="Comentário de bordo"><p class="xcom-k">✦ Comentário de bordo</p>
+      ${c.bom ? `<p><b>O que ficou bom:</b> ${esc(c.bom)}</p>` : ''}${c.faltou ? `<p><b>Dá para aprofundar:</b> ${esc(c.faltou)}</p>` : ''}${c.pergunta ? `<p class="xcom-q hand">${esc(c.pergunta)}</p>` : ''}
+      <p class="xcom-n">Sugestão da IA. Quem decide se o desafio está feito é você.</p></aside>`;
+  };
+  X.aiComment = async (stopId, dId) => {
+    const p = S.get('exp_parada', stopId), e = p && S.get('exp', p.expId); if (!e || com[dId] === 'loading') return;
+    if (!X.aiReady()) return P.toast('Entre na sua conta em Ajustes para pedir comentários à IA.');
+    const ta = document.querySelector(`[data-resp="${dId}"]`);
+    const d0 = (p.desafios || []).find(x => x.id === dId); if (!d0) return;
+    const resposta = (ta ? ta.value : d0.resposta || '').trim();
+    if (resposta.length < 15) return P.toast('Escreva um pouco mais na resposta antes de pedir o comentário.');
+    if (!(await consent())) return;
+    if (ta && ta.value !== d0.resposta) putStop({ ...p, desafios: p.desafios.map(x => x.id === dId ? { ...x, resposta: ta.value } : x) });
+    com[dId] = 'loading'; refresh();
+    const r = await call({ modo: 'comentar', ...baseOf(e), parada: { nome: p.nome, objetivo: p.objetivo }, desafio: { tipo: d0.tipo, enunciado: d0.enunciado, resposta } }, 30000);
+    const v = r.ok ? E.validaComentario(r.texto) : null;
+    const cur = S.get('exp_parada', stopId);
+    if (!v || !cur) { com[dId] = r.ok ? 'A IA não conseguiu comentar agora. Tente de novo.' : r.erro; refresh(); setTimeout(() => { if (com[dId] !== 'loading') { delete com[dId]; refresh(); } }, 8000); return; }
+    delete com[dId];
+    putStop({ ...cur, desafios: cur.desafios.map(x => x.id === dId ? { ...x, comentario: { ...v, em: Date.now() } } : x) });
+  };
+
+  /* ---------------- 2) recalcular a rota (trecho pendente), com revisão das mudanças ---------------- */
+  const MOTIVOS = [['atrasada', 'Fiquei para trás no ritmo'], ['facil', 'Está fácil demais'], ['dificil', 'Está difícil demais'], ['destino', 'Mudei o destino'], ['foco', 'Quero mais prática']];
+  const hasProg = p => (p.desafios || []).some(d => d.feito || String(d.resposta || '').trim()) || (p.materiais || []).some(m => m.visto);
+  X.aiRecalc = async (expId, motivoPre = '') => {
+    const e = S.get('exp', expId); if (!e) return;
+    if (!X.aiReady()) return P.toast('Entre na sua conta em Ajustes para a IA recalcular a rota.');
+    const ord = X.ordered(expId), pend = ord.filter(p => !p.concluida);
+    if (!pend.length) return P.toast('Não há paradas pendentes para recalcular.');
+    let motivo = motivoPre;
+    if (!motivo) {
+      motivo = await new Promise(res => { let out = '';
+        P.sheet({ title: 'Recalcular a rota', kicker: esc(e.destino),
+          render: () => `<form class="form" data-f><p class="hint">A IA ajusta só as paradas que faltam. As concluídas e o que você já fez ficam como estão, e nada muda antes de você revisar.</p>
+            <fieldset class="field"><legend class="field-label">Por que recalcular?</legend><div class="chips">${MOTIVOS.map(([k, l]) => `<label class="chip"><input type="radio" name="m" value="${esc(l)}"> ${l}</label>`).join('')}</div></fieldset>
+            <label class="field"><span class="field-label">Quer explicar melhor? <small class="faint">(opcional)</small></span><input name="t" maxlength="250" placeholder="Ex.: tenho só 1 hora por semana agora"></label>
+            <div class="form-actions"><button class="btn primary" type="submit">Propor nova rota</button></div></form>`,
+          mount: api => { api.body.querySelector('[data-f]').onsubmit = ev => { ev.preventDefault(); const f = ev.target; out = [f.m.value, f.t.value.trim()].filter(Boolean).join('. '); if (!out) return P.toast('Escolha um motivo ou escreva o que mudou.'); api.close(); }; },
+          onClose: () => res(out) }); });
+      if (!motivo) return;
+    }
+    if (!(await consent())) return;
+    let api0;
+    P.sheet({ title: 'Recalcular a rota', kicker: esc(e.destino), render: () => shipLoader().replace('Traçando sua rota…', 'Recalculando a rota…'), mount: api => { api0 = api; } });
+    const payload = { modo: 'recalcular', ...baseOf(S.get('exp', expId)), feitas: ord.filter(p => p.concluida).map(p => p.nome), pendentes: pend.map(p => ({ nome: p.nome, objetivo: p.objetivo || p.descricao || '', progresso: hasProg(p) })), motivo };
+    const r = await call(payload);
+    const v = r.ok ? E.validaRecalc(r.texto, pend.length) : { ok: false, erro: r.erro };
+    if (!api0 || !P.openSheets.includes(api0)) return;
+    if (!v.ok) {
+      api0.body.innerHTML = `<div class="xai-err"><p><b>Não deu para recalcular agora.</b></p><p>${esc(v.erro || '')}</p><div class="form-actions"><button class="btn primary" type="button" data-retry>Tentar de novo</button></div></div>`;
+      api0.body.querySelector('[data-retry]').onclick = () => { api0.close(); setTimeout(() => X.aiRecalc(expId, motivo), 250); };
+      return;
+    }
+    api0.close(); setTimeout(() => recalcReview(expId, pend, v), 240);
+  };
+  function recalcReview(expId, pend, v) {
+    // monta a lista final: o que a IA propôs + as paradas com progresso que ela tirou (essas nunca saem)
+    const kept = new Set(v.paradas.filter(x => x.origem !== null).map(x => x.origem));
+    const items = v.paradas.map(x => { const o = x.origem !== null ? pend[x.origem] : null;
+      const tipo = !o ? 'nova' : (E.norm(o.nome) === E.norm(x.nome) && E.norm(o.objetivo || '') === E.norm(x.objetivo || '')) ? 'mantida' : 'ajustada';
+      return { ...x, o, tipo, on: true }; });
+    pend.forEach((o, i) => { if (!kept.has(i) && hasProg(o)) items.push({ origem: i, o, nome: o.nome, objetivo: o.objetivo, tipo: 'mantida', fixa: true, on: true }); });
+    const sai = pend.filter((o, i) => !kept.has(i) && !hasProg(o));
+    const LBL = { mantida: 'Mantida', ajustada: 'Ajustada', nova: 'Nova' };
+    P.sheet({ title: 'Revise a nova rota', kicker: 'nada muda antes de você aplicar', wide: true, cls: 'xai-rev',
+      render: () => `<div class="xai-r">${v.resumo ? `<p class="xai-sum hand">${esc(v.resumo)}</p>` : ''}
+        <ol class="xai-list xrc">${items.map((x, i) => `<li class="xai-it xrc-${x.tipo} ${x.on ? '' : 'off'}"><span class="xai-n" aria-hidden="true">${i + 1}</span>
+          <div class="xai-body"><span class="xrc-tag">${LBL[x.tipo]}${x.fixa ? ' · você já começou' : ''}</span><p class="xrc-n">${esc(x.nome)}</p>
+            ${x.tipo === 'ajustada' && x.o.nome !== x.nome ? `<p class="xrc-old">antes: ${esc(x.o.nome)}</p>` : ''}<p class="xai-obj">${esc(x.objetivo || x.descricao || '')}</p></div>
+          ${x.tipo === 'mantida' ? '' : `<label class="xrc-ok"><input type="checkbox" data-on="${i}" ${x.on ? 'checked' : ''}> ${x.tipo === 'nova' ? 'Incluir' : 'Aceitar ajuste'}</label>`}</li>`).join('')}</ol>
+        ${sai.length ? `<div class="xrc-out"><p><b>Saem da rota</b> (ainda sem nada feito):</p><ul>${sai.map(o => `<li>${esc(o.nome)}</li>`).join('')}</ul></div>` : ''}
+        <p class="xai-note">Concluídas continuam no começo da rota. Paradas mantidas guardam materiais, desafios e respostas.</p>
+        <div class="form-actions split"><button class="btn ghost" type="button" data-cancel>Manter a rota atual</button><span class="grow"></span><button class="btn primary" type="button" data-apply>Aplicar mudanças</button></div></div>`,
+      mount: api => {
+        const B = api.body;
+        B.querySelectorAll('[data-on]').forEach(c => c.onchange = () => { items[+c.dataset.on].on = c.checked; c.closest('li').classList.toggle('off', !c.checked); });
+        B.querySelector('[data-cancel]').onclick = () => api.close();
+        B.querySelector('[data-apply]').onclick = () => {
+          const done = X.ordered(expId).filter(p => p.concluida); let n = done.length;
+          const used = new Set();
+          items.forEach(x => {
+            if (x.o) { used.add(x.o.id); const cur = S.get('exp_parada', x.o.id); if (!cur) return;
+              const upd = x.tipo === 'ajustada' && x.on ? { nome: x.nome, objetivo: x.objetivo, descricao: x.descricao || cur.descricao, conteudos: x.conteudos?.length ? x.conteudos : cur.conteudos, minutos: x.minutos || cur.minutos } : {};
+              putStop({ ...cur, ...upd, ordem: ++n }); return; }
+            if (!x.on) return;
+            putStop({ id: 'xp' + uid(), expId, ordem: ++n, nome: x.nome, objetivo: x.objetivo, descricao: x.descricao, conteudos: x.conteudos || [], minutos: x.minutos, materiais: [], desafios: [], concluida: false, ia: true, detalhada: false });
+          });
+          // paradas sem progresso que saíram, ou ajustes/novas recusados de origem: as primeiras saem (com desfazer), as segundas ficam no fim
+          const out = [];
+          pend.forEach(o => { if (used.has(o.id)) return; const cur = S.get('exp_parada', o.id); if (!cur) return; if (hasProg(cur)) putStop({ ...cur, ordem: ++n }); else out.push(S.remove('exp_parada', o.id)); });
+          S.put('exp', { ...S.get('exp', expId), recalculadaEm: Date.now() });
+          api.close(); P.toast('Rota recalculada. Sua rota continua de onde você parou.', out.length ? { undo: () => out.forEach(u => u()) } : undefined);
+        };
+      } });
+  }
+
+  /* ---------------- 5) carta de chegada (do diário de bordo) ---------------- */
+  let cartaBusy = null;
+  X.aiCarta = async expId => {
+    const e = S.get('exp', expId); if (!e || cartaBusy) return;
+    if (!X.aiReady()) return P.toast('Entre na sua conta para a IA escrever a carta.');
+    if (!(await consent())) return;
+    const ord = X.ordered(expId), regs = X.diario ? X.diario(expId) : [];
+    const diario = regs.slice().reverse().map(r => (X.DIARIO || []).filter(([k]) => String(r[k] || '').trim()).map(([k, q]) => `${q} ${r[k]}`).join('\n')).join('\n---\n').slice(0, 7000);
+    cartaBusy = expId; P.render?.();
+    const r = await call({ modo: 'carta', ...baseOf(e), feitas: ord.filter(p => p.concluida).map(p => p.nome), desafios: ord.reduce((t, p) => t + (p.desafios || []).filter(d => d.feito).length, 0), diario }, 40000);
+    cartaBusy = null;
+    const v = r.ok ? E.validaCarta(r.texto) : null;
+    if (!v) { P.toast(r.ok ? 'A IA não conseguiu escrever a carta agora. Tente de novo pelo botão na expedição.' : r.erro); P.render?.(); return; }
+    S.put('exp', { ...S.get('exp', expId), carta: { ...v, em: Date.now(), semDiario: !regs.length } });
+    P.toast('Sua carta de chegada está pronta.');
+  };
+  X.cartaBlock = e => {
+    if (e.status !== 'concluida') return '';
+    if (cartaBusy === e.id) return `<section class="exp-sec xct"><div class="xdet load" role="status"><span class="xdet-dot" aria-hidden="true"></span>A IA está escrevendo a sua carta de chegada…</div></section>`;
+    const c = e.carta;
+    if (!c) return X.aiReady() ? `<section class="exp-sec xct xct-empty"><p class="hand">Toda chegada merece uma carta.</p><button class="btn ghost small" type="button" data-act="expCarta" data-id="${e.id}">✦ Escrever carta de chegada</button></section>` : '';
+    return `<section class="exp-sec xct"><article class="xct-paper"><p class="xct-k">Carta de chegada</p>
+      <div class="xct-t hand">${esc(c.carta).split(/\n{2,}/).map(b => `<p>${b.replace(/\n/g, '<br>')}</p>`).join('')}</div>
+      ${c.aprendizados.length ? `<h3 class="xct-h">O que você leva desta viagem</h3><ul class="xct-l">${c.aprendizados.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      ${c.proximos.length ? `<h3 class="xct-h">Próximos mares</h3><div class="chips">${c.proximos.map((x, i) => `<button type="button" class="chip" data-act="expNext" data-id="${e.id}" data-i="${i}">${esc(x)} →</button>`).join('')}</div>` : ''}
+      <p class="xct-n">Escrita pela IA a partir do seu diário de bordo${c.semDiario ? ' (que estava vazio, então ficou mais curta)' : ''}.</p></article></section>`;
+  };
+  const nextSea = (expId, i) => {
+    const e = S.get('exp', expId), x = e?.carta?.proximos?.[i]; if (!x) return;
+    P.ls.set('prisma2:expDraft', { step: 1, territorio: e.territorio, destino: x });
+    X.wizard?.();
+  };
+
+  Object.assign(P.actions, { expDetail: el => X.aiDetail(el.dataset.id), expDetailMore: el => X.aiDetail(el.dataset.id, { mais: true }), expAI: () => { const id = P.ui.expCur; if (id) X.aiRoute(id); },
+    expComment: el => X.aiComment(el.dataset.stop, el.dataset.id), expCarta: el => X.aiCarta(el.dataset.id), expNext: el => nextSea(el.dataset.id, +el.dataset.i) });
 })();
