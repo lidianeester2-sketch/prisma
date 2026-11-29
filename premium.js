@@ -14,6 +14,7 @@
     alerts: ['Alertas inteligentes e metas', '“No ritmo de hoje, falta dinheiro dia 28”'],
     themes: ['Todos os temas', 'Temas náuticos: Pôr do sol, Noite estrelada, Alto-mar e Pergaminho'],
     export: ['Exportar planilha e PDF', 'Leve seus dados para onde quiser'],
+    expedicoes: ['Várias expedições ao mesmo tempo', 'No grátis: 1 expedição em andamento'],
     navio: ['Enfeites especiais do navio', 'Vela listrada, lanternas, bandeirolas e mais']
   };
   const FREE_THEMES = ['zarpa', 'prisma', 'escuro', 'auto', 'claro', 'grafite'];

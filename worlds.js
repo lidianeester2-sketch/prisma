@@ -46,6 +46,7 @@
     pulse: sv('<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>'),
     chev: sv('<path d="m9 5.5 6.5 6.5L9 18.5"/>'),
     anchor: sv('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 10h8M5 14a7 7 0 0 0 14 0"/><path d="m5 14-1.5 1.5M19 14l1.5 1.5"/>'),
+    compass: sv('<circle cx="12" cy="12" r="9.5"/><path d="M15.8 8.2 13.4 13.4 8.2 15.8 10.6 10.6Z"/>'),
     helm: sv('<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5V10M12 14v8.5M1.5 12H10M14 12h8.5M4.6 4.6l6 6M19.4 19.4l-6-6M4.6 19.4l6-6M19.4 4.6l-6 6"/>')
   };
 
@@ -332,6 +333,7 @@
       const hidden = on.filter(w => !P.tabWorlds().includes(w));
       const link = (to, ic, l, k = 'geral', nick = '') => `<button type="button" class="row as-btn more-row" data-act="go" data-to="${to}"><span class="more-ic t-${k}" aria-hidden="true">${ic}</span><span class="row-main as-text"><span class="row-title">${l}</span>${nick ? `<span class="row-sub more-nick">${nick}</span>` : ''}</span><span aria-hidden="true">›</span></button>`;
       return `<div class="list">${hidden.map(w => link(w === 'fin' ? 'fin' : w, w === 'fin' ? '$' : P.WORLDS[w].icon, labelOf(w), kOf(w), P.voy?.sub(w) || '')).join('')}
+        ${P.exp ? link('expedicoes', '🧭', 'Expedições') : ''}
         ${P.voy?.on() ? link('estaleiro', '⚓', 'Estaleiro · sua frota') : ''}
         ${P.hasPrisma() ? link('agenda', '▦', 'Agenda completa') + link('areas', '▤', 'Todas as pastas') + link('notas', '✎', 'Todas as notas') : ''}
         ${link('ajustes', P.IC.helm, 'Ajustes')}</div>`;
@@ -351,6 +353,7 @@
     const side = P.$('#nav-main');
     if (side) side.innerHTML = `${P.hasPrisma() ? `<a href="#painel" data-nav="painel" class="${route === 'painel' ? 'on' : ''}" ${route === 'painel' ? 'aria-current="page"' : ''}>${navIc('painel')}<span class="nv-t">Painel geral${P.voy?.sub('painel') ? `<small>${P.voy.sub('painel')}</small>` : ''}</span></a>` : ''}
       ${P.hasPrisma() && P.voy?.on() ? `<a href="#estaleiro" data-nav="estaleiro" class="${route === 'estaleiro' ? 'on' : ''}" ${route === 'estaleiro' ? 'aria-current="page"' : ''}><i class="nv-ic t-geral">${P.IC.anchor}</i><span class="nv-t">Estaleiro<small>sua frota de navios</small></span></a>` : ''}
+      ${P.hasPrisma() && P.exp ? `<a href="#expedicoes" data-nav="expedicoes" class="${route === 'expedicoes' ? 'on' : ''}" ${route === 'expedicoes' ? 'aria-current="page"' : ''}><i class="nv-ic t-geral">${P.IC.compass || P.IC.anchor}</i><span class="nv-t">Expedições<small>suas jornadas</small></span></a>` : ''}
       ${on.length ? `<div class="nav-lbl">${P.voy?.on() ? 'Alas do navio' : 'Seus mundos'}</div>` : ''}
       ${on.map(w => `<a href="#${w}" data-nav="${w}" class="${isOn(w) ? 'on' : ''}" ${isOn(w) && !route.startsWith('fin-') ? 'aria-current="page"' : ''}>${navIc(w)}<span class="nv-t">${labelOf(w)}${P.voy?.sub(w) ? `<small>${P.voy.sub(w)}</small>` : ''}</span></a>
         ${w === 'fin' && route.startsWith('fin') ? `<div class="nav-sub">${FIN_SUB.slice(1).map(([r, l]) => `<a href="#${r}" data-nav="${r}" class="${route === r ? 'on' : ''}" ${route === r ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>` : ''}`).join('')}`;

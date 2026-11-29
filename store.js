@@ -7,7 +7,7 @@
 (function () {
   const KEY = 'prisma2:db';
   const DIRTY_KEY = 'prisma2:dirty';
-  const COLS = ['items', 'tasks', 'notes', 'events', 'habits', 'meta', 'fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc', 'fin_acordo', 'fin_comprov', 'fin_conq', 'viagem'];
+  const COLS = ['items', 'tasks', 'notes', 'events', 'habits', 'meta', 'fin_conta', 'fin_cat', 'fin_lanc', 'fin_rec', 'fin_ciclo', 'fin_conc', 'fin_hist', 'fin_parc', 'fin_acordo', 'fin_comprov', 'fin_conq', 'viagem', 'exp', 'exp_parada', 'exp_diario'];
   let db = {};
   let dirty = new Set();
   const listeners = new Set();
