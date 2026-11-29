@@ -1,20 +1,15 @@
 /* ============================================================
    PRISMA 2 — service worker
    - Guarda os arquivos do app para abrir sem internet.
-   - HTML: tenta a rede primeiro (pega atualização na hora);
-     se não tiver internet, usa o que está guardado.
-   - CSS/JS: também tenta a rede primeiro (assim a versão nova chega
-     na hora); sem internet, usa o guardado. Ícones: usa o guardado.
+   - HTML: tenta a rede primeiro (pega atualização na hora); sem
+     internet ou com sinal fraco (3,5 s), usa o que está guardado.
+   - Na versão publicada, JS e CSS vêm num arquivo só com carimbo no
+     nome (zarpa.xxxxxxxx.js): abre direto do aparelho e a versão nova
+     chega porque o nome muda. Fontes e ícones: usa o guardado.
    - Ao publicar uma versão nova, mude o número em VERSION.
 ============================================================ */
-const VERSION = 'prisma-v68';
-const SHELL = [
-  './', './index.html', './manifest.json', './app.css',
-  './config.js', './util.js', './store.js', './views.js', './worlds.js', './voyage-art.js', './caveat-600.woff2', './caveat-700.woff2', './voyage-core.js', './voyage.js', './voyage-story.js', './exp-core.js', './exp.js', './exp-nav.js', './exp-diary.js', './exp-ai.js', './forms.js',
-  './settings.js', './fin-core.js', './fin.js', './fin-forms.js', './fin-views.js', './fin-plan.js', './fin-report.js', './fin-ai.js', './fin-mirror.js', './fin-debts-core.js', './fin-debts.js', './onboarding.js', './premium.js', './legal.js', './vault.js', './sync.js', './notify.js', './tour.js', './app.js',
-  './icon-192.png', './icon-512.png', './favicon-64.png',
-  './apple-touch-icon.png', './notification-icon.png', './icon-maskable-512.png', './zarpa-logo.png'
-];
+const VERSION = 'prisma-v69';
+const SHELL = [ "./", "./index.html", "./manifest.json", "./zarpa.b3385e28.css", "./zarpa.9193c33a.js", "./apple-touch-icon.png", "./favicon-64.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./notification-icon.png", "./zarpa-logo.png", "./caveat-600.woff2", "./caveat-700.woff2", "./nunito-latin-700-normal.woff2", "./nunito-latin-800-normal.woff2", "./nunito-latin-900-normal.woff2", "./appwrite-16.1.0.min.js" ];
 
 self.addEventListener('install', e => {
   // cache: 'reload' → baixa do servidor de verdade, nunca uma cópia velha do navegador.
@@ -26,25 +21,37 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// Arquivos com "carimbo" no nome (zarpa.1a2b3c4d.js), fontes, ícones e a biblioteca do Appwrite
+// nunca mudam com o mesmo nome: saem direto do aparelho, sem esperar a internet.
+const FIXO = /\.[0-9a-f]{8}\.(js|css)$|\.woff2$|\.png$|appwrite-[\d.]+\.min\.js$/;
+const guarda = (req, res) => { if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; };
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Appwrite, fontes etc. vão direto pra rede
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Appwrite etc. vão direto pra rede
 
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-      .catch(() => caches.match('./index.html')));
+    // a página tenta a rede (para a versão nova chegar), mas com sinal fraco não fica esperando:
+    // depois de 3,5 s abre o que está guardado e a rede termina por trás
+    const net = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return res; });
+    e.waitUntil(net.catch(() => null));
+    e.respondWith(new Promise(resolve => {
+      let done = false; const fim = r => { if (!done && r) { done = true; resolve(r); } };
+      const t = setTimeout(() => caches.match('./index.html').then(fim), 3500);
+      net.then(fim).catch(() => { clearTimeout(t); caches.match('./index.html').then(r => fim(r || Response.error())); });
+    }));
+    return;
+  }
+  if (FIXO.test(url.pathname)) {
+    e.respondWith(caches.match(req).then(cached => cached || fetch(req).then(res => guarda(req, res))));
     return;
   }
   if (/\.(js|css|json)$/.test(url.pathname)) {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; })
-      .catch(() => caches.match(req)));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => guarda(req, res)).catch(() => caches.match(req)));
     return;
   }
-  e.respondWith(caches.match(req).then(cached => {
-    const fresh = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; }).catch(() => cached);
-    return cached || fresh;
-  }));
+  e.respondWith(caches.match(req).then(cached => cached || fetch(req).then(res => guarda(req, res))));
 });
 
 /* ---------- push (Etapa 3: o robô envia, aqui só mostra) ---------- */
