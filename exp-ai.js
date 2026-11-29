@@ -9,7 +9,8 @@
 (function () {
   const S = P.store, E = P.expCore, X = P.exp, esc = P.esc;
   const ACK = 'prisma2:expAiOk';
-  const fnId = () => P.CONFIG?.expFunction || 'prisma-expedicoes';
+  // mesma função do Assistente (o ID que estiver em Assistente → Ajustes, ou o padrão)
+  const fnId = () => { const ls = P.ls.get('prisma2:aiCfg', null)?.fn; return ls && ls !== 'prisma-assistente' ? ls : P.CONFIG?.aiFunction || ls || 'prisma-assistente'; };
   const uid = () => Math.random().toString(36).slice(2, 10);
   X.aiReady = () => !!(P.sync?.user?.());
 
@@ -17,7 +18,7 @@
   const call = (payload, ms = 45000) => Promise.race([
     P.sync.execute(fnId(), payload),
     new Promise(res => setTimeout(() => res({ ok: false, erro: 'A IA demorou demais para responder. Tente de novo em instantes.' }), ms))
-  ]).catch(e => ({ ok: false, erro: e?.message || 'Não consegui falar com a IA agora.' }));
+  ]).catch(e => ({ ok: false, erro: e?.code === 404 || /could not be found/i.test(e?.message || '') ? `Não achei a função da IA no Appwrite (ID “${fnId()}”). Em Financeiro → Assistente → ajustes (o leme), coloque o ID da função do Assistente.` : e?.message || 'Não consegui falar com a IA agora.' }));
 
   // aviso de privacidade: aparece uma vez, antes da primeira chamada
   const consent = () => new Promise(resolve => {

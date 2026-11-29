@@ -11,7 +11,7 @@
   const S = P.store, C = P.finCore, F = P.fin, esc = P.esc;
   const CHAT_KEY = 'prisma2:aiChat', CFG_KEY = 'prisma2:aiCfg';
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  const cfg = () => ({ fn: 'prisma-assistente', descriptions: true, ...(P.ls.get(CFG_KEY) || {}) });
+  const cfg = () => { const c = { fn: 'prisma-assistente', descriptions: true, ...(P.ls.get(CFG_KEY) || {}) }; if (P.CONFIG?.aiFunction && (!c.fn || c.fn === 'prisma-assistente')) c.fn = P.CONFIG.aiFunction; return c; };
   const chat = () => P.ls.get(CHAT_KEY) || [];
   const setChat = list => P.ls.set(CHAT_KEY, list.slice(-40));
   const push = msg => { setChat([...chat(), { at: Date.now(), ...msg }]); };

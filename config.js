@@ -11,8 +11,8 @@ P.CONFIG = {
   appwriteProject: '6ae688590001378b6f42',
   // ID da função do robô de notificações (Appwrite → Functions → Zarpa Robô)
   roboFunction: '6ae69619001fca9407c7',
-  // ID da função das Expedições (Appwrite → Functions → prisma-expedicoes)
-  expFunction: 'prisma-expedicoes',
+  // ID da função do Assistente (Appwrite → Functions → Assistente). As Expedições usam a mesma.
+  aiFunction: 'prisma-assistente',
   // planos: durante o beta, todo mundo tem o Premium liberado
   betaPremium: true,
   // aparecem na Política de Privacidade e nos Termos (preencha antes da Play Store)

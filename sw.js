@@ -7,7 +7,7 @@
      na hora); sem internet, usa o guardado. Ícones: usa o guardado.
    - Ao publicar uma versão nova, mude o número em VERSION.
 ============================================================ */
-const VERSION = 'prisma-v64';
+const VERSION = 'prisma-v66';
 const SHELL = [
   './', './index.html', './manifest.json', './app.css',
   './config.js', './util.js', './store.js', './views.js', './worlds.js', './voyage-art.js', './caveat-600.woff2', './caveat-700.woff2', './voyage-core.js', './voyage.js', './voyage-story.js', './exp-core.js', './exp.js', './exp-nav.js', './exp-diary.js', './exp-ai.js', './forms.js',
