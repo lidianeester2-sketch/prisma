@@ -16,7 +16,7 @@
       { title: `Oi${name ? ', ' + P.esc(name) : ''}!`, text: 'Vou te mostrar o básico do Zarpa. Leva 30 segundos.' },
       { sel: ['.fab', '.sidebar .new-btn'], title: fin ? 'Lançar' : 'Adicionar', text: fin ? 'Toque aqui para lançar um gasto ou uma receita. Dá para escrever do seu jeito: “gastei 23,90 de uber no pix”.' : 'Toque aqui para criar uma tarefa, prova, aula ou anotação. Pode escrever do seu jeito: “prova de semiótica sexta”.' },
       { sel: ['.tabbar', '.sidebar #nav-main'], title: 'Painel e mundos', text: 'O Painel geral junta tudo: o que fazer primeiro e a sua semana. Cada mundo (Estudos, Financeiro, Projetos, Leitura e Vida pessoal) tem a própria página.' },
-      P.hasFin() ? { sel: ['#ai-fab'], title: 'Assistente', text: 'Pergunte “posso gastar 200?” ou peça para lançar algo. Ele só sugere: nada é salvo sem você confirmar.' } : null,
+      P.hasFin() ? { sel: ['#ai-fab', '.fin-subnav a[href="#fin-assistente"]'], title: 'Assistente', text: 'Pergunte “posso gastar 200?” ou peça para lançar algo. Ele só sugere: nada é salvo sem você confirmar.' } : null,
       { sel: ['.mobile-top [data-nav="ajustes"]', '.sidebar [data-nav="ajustes"]'], title: 'Ajustes', text: 'Ative as notificações por aqui, escolha o tema e o tamanho do texto.' },
       { title: 'Tudo pronto', text: 'Se quiser rever estas dicas, é só ir em Ajustes → Aparência → Ver o tutorial.' }
     ].filter(Boolean);

@@ -303,6 +303,31 @@
     </div>`;
   };
 
+  /* um dia da agenda, aberto como página do diário */
+  P.daySheet = (iso, A0 = null) => {
+    const d = P.parse(iso), today = P.today();
+    const rel = iso === today ? 'hoje' : iso === P.addDays(today, 1) ? 'amanhã' : iso === P.addDays(today, -1) ? 'ontem' : '';
+    P.sheet({ title: `${P.DOW_LONG[d.getDay()]}, ${d.getDate()} de ${P.MONTHS[d.getMonth()]}`, kicker: rel ? `página do diário · ${rel}` : 'página do diário', cls: 'paper-sheet', live: true,
+      render: () => {
+        const acad = !A0 || A0 === 'faculdade';
+        const tasks = S.all('tasks').filter(t => !A0 || P.areaOf(t) === A0);
+        const cls = acad ? P.classesOn(iso) : [];
+        const evs = acad ? S.all('events').filter(e => e.date === iso) : [];
+        const tk = tasks.filter(t => t.due === iso);
+        const st = tasks.filter(t => !t.done).flatMap(t => (t.steps || []).filter(x => x.date === iso && x.date !== t.due && !x.done).map(x => ({ t, s: x })));
+        const sec = (h, html) => (html ? `<h3 class="hand lg-h">${h}</h3><div class="list paper-list">${html}</div>` : '');
+        const none = !cls.length && !evs.length && !tk.length && !st.length;
+        return `<div class="logbook day-page">
+          ${none ? `<p class="hand lg-entry">${iso < today ? 'Nada foi anotado neste dia.' : 'Dia livre por enquanto. Bom pra respirar, ou pra adiantar alguma coisa.'}</p>` : ''}
+          ${sec('Aulas', cls.map(c => P.classRow(c, iso)).join(''))}
+          ${sec('Provas e eventos', evs.map(P.eventRow).join(''))}
+          ${sec('Tarefas', tk.map(t => P.taskRow(t, { noDate: true })).join(''))}
+          ${sec('Etapas', st.map(x => P.stepRow(x.t, x.s)).join(''))}
+          <div class="form-actions" style="justify-content:flex-start"><button class="btn primary small" type="button" data-act="capture" data-type="tarefa" data-due="${iso}" ${A0 ? `data-area="${A0}"` : ''}>+ Anotar nesse dia</button></div>
+        </div>`;
+      } });
+  };
+
   /* ============================================================
      AGENDA
   ============================================================ */
@@ -336,7 +361,7 @@
       const iso = `${month}-${String(d).padStart(2, '0')}`;
       const mk = marks(iso);
       const hasClass = acad && P.classesOn(iso).some(c => !c.holiday);
-      cells += `<button type="button" class="cal-cell ${iso === today ? 'today' : ''} ${iso === sel ? 'sel' : ''} ${iso < today ? 'past' : ''}" data-act="agendaSel" data-d="${iso}" aria-label="${d} de ${P.MONTHS[m - 1]}${mk.length ? ': ' + esc(mk.map(x => x.l).join('; ')) : ''}">
+      cells += `<button type="button" class="cal-cell ${iso === today ? 'today' : ''} ${iso === sel ? 'sel' : ''} ${iso < today ? 'past' : ''}" data-act="agendaSel" data-d="${iso}" data-area="${A0 || ''}" aria-haspopup="dialog" aria-label="${d} de ${P.MONTHS[m - 1]}${mk.length ? ': ' + esc(mk.map(x => x.l).join('; ')) : ''}">
         <span class="cal-num">${d}</span>${hasClass ? '<span class="cal-class" aria-hidden="true"></span>' : ''}
         <span class="cal-lbls" aria-hidden="true">${mk.slice(0, 2).map(x => `<i class="lb-${x.k}">${esc(short(x.l))}</i>`).join('')}${mk.length > 2 ? `<i class="lb-more">+${mk.length - 2}</i>` : ''}</span>
         <span class="cal-marks" aria-hidden="true">${mk.length ? `<b class="mk-n mk-${mk[0].k}">${mk.length}</b>` : ''}</span></button>`;
@@ -422,6 +447,7 @@
         const extra = it.area === 'leituras' && it.status === 'concluido' && it.finishedAt ? `terminado em ${P.fmtDate(it.finishedAt)}${it.rating ? ' · ' + '★'.repeat(it.rating) : ''}` : '';
         return `<article class="item-card" style="--c:${P.color(it.color)}">
           <button class="item-open" type="button" data-act="openItem" data-id="${it.id}">
+            ${P.art?.emblem ? `<span class="item-art">${P.art.emblem(it.area, S.all('items').filter(x => x.area === it.area).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.id).localeCompare(String(b.id))).findIndex(x => x.id === it.id))}</span>` : ''}
             <span class="item-top"><span class="item-emoji">${esc(it.emoji || A.icon)}</span><span class="pill">${P.statusLabel(it.area, it.status)}</span></span>
             <span class="item-title">${esc(it.title)}</span>
             <span class="item-sub">${[it.code, it.sub, sched].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</span>

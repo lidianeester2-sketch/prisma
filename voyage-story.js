@@ -45,6 +45,7 @@
     { max: 100, k: 'trave', t: 'Bateu na trave', m: 'Atracou na ilha vizinha. Dava pra ver o destino de lá. Na próxima, é dele.' },
     { max: 101, k: 'chegou', t: 'Chegou!', m: 'Navio inteiro, bandeira no alto e o nome do destino pintado no casco.' }
   ];
+  const TAG = { cais: 'no cais', areia: 'encalhado', porto: 'no porto', neblina: 'na neblina', trave: 'na trave', chegou: 'chegou!' };
   Y.ending = pct => ENDS.find(e => pct < e.max) || ENDS[ENDS.length - 1];
 
   /* ---------------- cenas desenhadas ---------------- */
@@ -69,11 +70,14 @@
     return `<svg class="voy-sc sc-${kind}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
       <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${sky[0]}"/><stop offset="1" style="stop-color:${sky[1]}"/></linearGradient></defs>
       <rect width="${w}" height="${h}" fill="url(#${id})"/>
+      ${kind === 'neblina' ? '' : A.rays(kind === 'chegou' || kind === 'ilha' ? 196 : 232, 112, 190)}
       ${kind === 'neblina' ? '' : A.sun(kind === 'chegou' || kind === 'ilha' ? 196 : 232, 112, 42)}
+      ${['mar', 'chegou', 'ilha', 'trave', 'areia'].includes(kind) ? A.far(30, 132, 70, .35) + A.far(118, 132, 40, .25) : ''}
       ${kind === 'neblina' ? '' : A.cloud(70, 44, .9, .8) + A.cloud(262, 30, .7, .7)}
       ${['cais', 'porto', 'neblina'].includes(kind) ? '' : A.birds(110, 56, .8)}
       ${['trave', 'chegou', 'ilha', 'mar'].includes(kind) ? extra : ''}
       ${sea}
+      ${kind === 'neblina' ? '' : A.glint(kind === 'chegou' || kind === 'ilha' ? 196 : 232, 138, 60)}${A.sparkles(w, 150, 182, 9, kind.length)}
       ${['trave', 'chegou', 'ilha', 'mar'].includes(kind) ? '' : extra}
       <g transform="translate(${sx} ${sy}) rotate(${rot}) scale(1.05)">${Y.shipSVG(stage, { pop, look })}</g>
       <path d="${A.wave(0, w, 170, 4, 120, 2.4, h)}" style="fill:var(--sc-w3)"/>
@@ -145,12 +149,12 @@
     const pct = active ? Math.floor(v.best || 0) : (v.finalPct || 0);
     const e = Y.ending(pct);
     const storms = log.filter(l => l.k === 'tempestade').length;
-    P.sheet({ title: `Viagem ${v.n} · ${v.dest}`, kicker: active ? 'diário de bordo · em viagem' : `diário de bordo · ${e.t.toLowerCase()}`, wide: true,
+    P.sheet({ title: `Viagem ${v.n} · ${v.dest}`, kicker: active ? 'diário de bordo · em viagem' : `diário de bordo · ${e.t.toLowerCase()}`, wide: true, cls: 'paper-sheet',
       render: () => `<div class="diary">
         <div class="voy-map-wrap">${Y.mapSVG(v, { shipPct: active ? (v.best || 0) : pct }, { level: active ? (v.wx || 0) : 0, label: '' })}</div>
         <div class="arrive-stats"><div><b>${pct}%</b><span>${active ? 'até agora' : 'da viagem'}</span></div><div><b>${(v.reached || []).filter(p => p < 100).length} de 4</b><span>portos</span></div><div><b>${storms}</b><span>tempestade${storms === 1 ? '' : 's'}</span></div><div><b>${dBR(v.start)}–${dBR(v.end)}</b><span>período</span></div></div>
         <div class="block-head sub"><h3>Linha do tempo</h3></div>
-        <ol class="dv-timeline diary-tl">${log.map(l => `<li class="k-${l.k}"><span class="tl-ico" aria-hidden="true">${ICO[l.k] || '•'}</span><div><small class="faint">${fmtAt(l.at)} · ${LBL[l.k] || ''}</small><p>${esc(l.text || '')}</p></div></li>`).join('') || '<li><div><p>Nada registrado ainda.</p></div></li>'}</ol>
+        <ol class="dv-timeline diary-tl">${log.map(l => `<li class="k-${l.k}"><span class="tl-ico" aria-hidden="true">${ICO[l.k] || '•'}</span><div><small class="faint">${fmtAt(l.at)} · ${LBL[l.k] || ''}</small><p class="hand">${esc(l.text || '')}</p></div></li>`).join('') || '<li><div><p>Nada registrado ainda.</p></div></li>'}</ol>
       </div>` });
   };
 
@@ -163,7 +167,7 @@
     const card = v => {
       const active = v.status === 'ativa', pct = active ? Math.floor(v.best || 0) : (v.finalPct || 0), e = Y.ending(pct);
       return `<button type="button" class="ship-card ${active ? 'active' : ''}" data-voy="${v.id}">
-        <span class="ship-sc">${Y.scene(active ? 'mar' : e.k, active ? (v.stage || 0) : (v.finalStage || 0), { look: Y.look(v) })}</span>
+        <span class="ship-sc">${P.art.bottle(Y.scene(active ? 'mar' : e.k, active ? (v.stage || 0) : (v.finalStage || 0), { look: Y.look(v) }), active ? 'em viagem' : TAG[e.k] || '')}</span>
         <span class="ship-info"><span class="ship-n">Viagem ${v.n}${active ? ' · <b>em viagem</b>' : ''}</span><b class="ship-dest">${esc(v.dest)}</b>
         <span class="ship-state">${active ? `${pct}% até agora` : `${e.t} · ${pct}%`}</span><span class="ship-dates">${dBR(v.start)} a ${dBR(v.end)}</span>
         <span class="voy-bar"><i style="width:${pct}%"></i></span></span></button>`;

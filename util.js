@@ -139,13 +139,13 @@ P.toast = (msg, opts = {}) => {
 
 /* ---------- Sheet (janela) ---------- */
 P.openSheets = [];
-P.sheet = ({ title, kicker = '', render, mount, wide = false, onClose, live = false, keep = false }) => {
+P.sheet = ({ title, kicker = '', render, mount, wide = false, onClose, live = false, keep = false, cls = '' }) => {
   const host = P.$('#sheets');
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = `
     <div class="sheet-backdrop"></div>
-    <section class="sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${P.esc(title)}">
+    <section class="sheet ${wide ? 'wide' : ''} ${cls}" role="dialog" aria-modal="true" aria-label="${P.esc(title)}">
       <div class="sheet-head">
         <div class="sheet-grab" aria-hidden="true"></div>
         <div class="sheet-titles">

@@ -141,7 +141,7 @@
     const v = P.voy?.on?.() ? P.voy.active() : null;
     if (v) {
       const n = (v.reached || []).filter(p => p < 100).length, wx = P.voy.weather();
-      out.push(`<button type="button" class="mini m-port" data-act="voyToggle" aria-label="Portos: ${n} de 4 alcançados. ${esc(wx.label)}. Ver detalhes da viagem"><span class="mini-h"><span class="mini-ic" aria-hidden="true">${P.IC.anchor}</span>Portos</span><b class="mini-big">${n} de 4</b><span class="mini-s">${['☀️', '🌬️', '⛈️'][wx.level]} ${esc(wx.label.toLowerCase())}</span><span class="mini-chev" aria-hidden="true">${P.IC.chev}</span></button>`);
+      out.push(`<button type="button" class="mini m-port" data-act="voyDetails" aria-haspopup="dialog" aria-label="Portos: ${n} de 4 alcançados. ${esc(wx.label)}. Ver detalhes da viagem"><span class="mini-h"><span class="mini-ic" aria-hidden="true">${P.IC.anchor}</span>Portos</span><b class="mini-big">${n} de 4</b><span class="mini-s">${['☀️', '🌬️', '⛈️'][wx.level]} ${esc(wx.label.toLowerCase())}</span><span class="mini-chev" aria-hidden="true">${P.IC.chev}</span></button>`);
     }
     return out.length ? `<div class="mini-row n${out.length}" role="group" aria-label="Resumo do dia">${out.join('')}</div>` : '';
   };
@@ -261,7 +261,7 @@
     return `
     <header class="page-head hello ${cab ? 'voy-head' : ''}">
       ${P.art.head()}
-      <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1><p class="lede big">${lede}</p>${P.phrase ? `<p class="hello-quip">“${esc(P.phrase())}”</p>` : ''}
+      <span class="head-date"><span class="hd-ic" aria-hidden="true">${P.IC.cal}</span>${cab ? 'Diário de bordo · ' : ''}${dateTxt}</span><h1>${cab ? P.voy.greet(name) : greet + (name ? ', ' + esc(name) : '')}<span class="h1-star" aria-hidden="true">✦</span></h1>${P.phrase ? '' : `<p class="lede big">${lede}</p>`}${P.phrase ? `<p class="hello-quip">“${esc(P.phrase())}”</p>` : ''}
       <a class="head-helm" href="#ajustes" aria-label="Ajustes">${P.IC.helm}</a></header>
     ${cab ? cab.card : ''}
     <div class="pg-grid ${side ? '' : 'solo'}">${priBlock(pri)}${P.miniRow()}${side ? `<div class="pg-side">${side}</div>` : ''}</div>

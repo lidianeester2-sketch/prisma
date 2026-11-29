@@ -2629,7 +2629,7 @@ button.ev:hover span:last-child { text-decoration: underline; }
 @media (max-width: 700px) { [data-theme="zarpa"][data-mood="noite"] .tabbar a.on svg, [data-theme="zarpa"][data-mood="noite"] .tabbar button.on svg { color: #0b111c !important; } }
 /* v52 — apelidos das alas no celular */
 #mobile-title .mt-name { display: block; line-height: 1.15; }
-#mobile-title .mt-nick { display: block; font-size: 11.5px; font-weight: 600; opacity: .82; line-height: 1.2; text-transform: lowercase; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mobile-title .mt-nick { display: block; font-size: 11.5px; font-weight: 700; opacity: .95; line-height: 1.2; text-transform: lowercase; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .more-nick { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
 .more-ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
 
@@ -2810,7 +2810,152 @@ button.ev:hover span:last-child { text-decoration: underline; }
   .settings.sec-open > section.set.cur h2 { font-size: 24px; }
 }
 @media (max-width: 700px) {
-  [data-theme="zarpa"] body:not([data-route="painel"]):not([data-route^="fin"]):not([data-route="estudos"]):not([data-route="projetos"]):not([data-route="leitura"]):not([data-route="pessoal"]):not([data-route="estaleiro"]) .mobile-top #mobile-title { color: var(--text); }
+  [data-theme="zarpa"] body:not([data-route="painel"]):not([data-route^="fin"]):not([data-route="estudos"]):not([data-route="projetos"]):not([data-route="leitura"]):not([data-route="pessoal"]):not([data-route="estaleiro"]):not([data-route="agenda"]):not([data-route="areas"]):not([data-route="notas"]):not([data-route="ajustes"]) .mobile-top #mobile-title { color: var(--text); }
 }
 [data-theme="zarpa"][data-mood="noite"] { --glass: rgba(11, 17, 28, .82); --sep: rgba(227, 182, 90, .18); }
 [data-theme="zarpa"][data-mood="pordosol"] { --glass: rgba(253, 233, 216, .82); } [data-theme="zarpa"][data-mood="altomar"] { --glass: rgba(234, 242, 246, .82); } [data-theme="zarpa"][data-mood="pergaminho"] { --glass: rgba(241, 228, 198, .85); }
+
+/* ============================================================
+   v59 — revisão geral do layout
+============================================================ */
+/* telas do menu "Mais" (Agenda, Pastas, Notas, Ajustes) ganham a mesma faixa do topo */
+[data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) { --top-bg: var(--side-bg); --top-bg-2: color-mix(in srgb, var(--side-bg) 82%, var(--sc-w2)); }
+[data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child {
+  position: relative; overflow: hidden; z-index: 0; background: linear-gradient(165deg, var(--top-bg), var(--top-bg-2)); color: #fff; }
+[data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child h1 { color: #fff; }
+[data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child .lede { color: rgba(255, 255, 255, .88); }
+[data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child .btn.primary { background: #fff; color: var(--top-bg); }
+[data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child::after { content: ""; position: absolute; inset: auto -20px -2px -20px; height: 40px; z-index: -1; opacity: .45;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 56'%3E%3Cpath d='M0 30 C 60 10 120 46 200 28 S 330 8 400 24 L400 56 L0 56Z' fill='%23ffffff' opacity='.35'/%3E%3Cpath d='M0 44 C 80 30 150 56 230 42 S 350 30 400 38 L400 56 L0 56Z' fill='%23ffffff' opacity='.3'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat; }
+@media (max-width: 700px) {
+  [data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) .mobile-top { background: var(--top-bg) !important; border-bottom: 0; color: #fff; box-shadow: none; }
+  [data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) .mobile-top .icon-btn { background: rgba(255, 255, 255, .14) !important; color: #fff; box-shadow: none; }
+  [data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child { margin: -16px -14px 16px; padding: 14px 18px 34px; border-radius: 0 0 28px 28px; }
+  /* o botão flutuante do Assistente cobria conteúdo; no celular ele já está nas abas do Financeiro */
+  .ai-fab { display: none !important; }
+  /* frase do dia legível por cima das ondas */
+  [data-theme="zarpa"] .page-head.hello .hello-quip { text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
+  /* um navio só no Estaleiro ocupa a largura toda */
+  .ship-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 701px) {
+  [data-theme="zarpa"] body:is([data-route="agenda"], [data-route="areas"], [data-route="notas"], [data-route="ajustes"]) #view > header.page-head:first-child { padding: 22px 28px 40px; border-radius: 28px; margin-bottom: 18px; }
+  /* alas no PC: a mesma faixa colorida do celular, com as abas boiando */
+  [data-theme="zarpa"] .page-head.world-head { position: relative; overflow: hidden; z-index: 0; padding: 22px 28px 58px; border-radius: 28px; margin-bottom: 0;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--wc) 72%, #000), color-mix(in srgb, var(--wc) 90%, #000)); }
+  [data-theme="zarpa"] .page-head.world-head::after { content: ""; position: absolute; inset: auto -20px -2px -20px; height: 56px; z-index: -1; opacity: .45;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 56'%3E%3Cpath d='M0 30 C 60 10 120 46 200 28 S 330 8 400 24 L400 56 L0 56Z' fill='%23ffffff' opacity='.35'/%3E%3Cpath d='M0 44 C 80 30 150 56 230 42 S 350 30 400 38 L400 56 L0 56Z' fill='%23ffffff' opacity='.3'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat; }
+  [data-theme="zarpa"] .page-head.world-head h1 { color: #fff; }
+  [data-theme="zarpa"] .page-head.world-head .head-date { color: rgba(255, 255, 255, .88) !important; letter-spacing: .06em; }
+  [data-theme="zarpa"] .page-head.world-head .lede { color: rgba(255, 255, 255, .92); }
+  [data-theme="zarpa"] .world-head + .wtabs { margin-top: -30px; margin-left: 22px; position: relative; z-index: 2; background: var(--surface); border: 0; border-radius: 16px; padding: 5px; box-shadow: 0 10px 26px rgba(20, 40, 50, .16); width: max-content; }
+  [data-theme="zarpa"] .world-head + .wtabs .seg-btn.on { background: color-mix(in srgb, var(--wc) 80%, #000); color: #fff; }
+  [data-theme="zarpa"] body[data-route="estaleiro"] .page-head.world-head { padding-bottom: 40px; margin-bottom: 18px; }
+  [data-theme="zarpa"][data-mood="noite"] .page-head.world-head { background: linear-gradient(135deg, color-mix(in srgb, var(--wc) 30%, #0b111c), color-mix(in srgb, var(--wc) 42%, #0b111c)); }
+  /* dívidas no PC: o mar da jornada não fica gigante */
+  .journey-art { height: 120px; }
+  /* barra lateral: se faltar altura, rola em vez de esconder Ajustes */
+  .sidebar { overflow-y: auto; scrollbar-width: none; }
+  .sidebar::-webkit-scrollbar { display: none; }
+}
+/* tablet (barra lateral estreita): só ícones, nomes escondidos para a tela mas lidos pelo leitor de tela */
+@media (min-width: 701px) and (max-width: 960px) {
+  .sidebar .nv-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sidebar .nav-lbl, .sidebar .nav-sub { display: none; }
+  .sidebar .brand-name { display: none; }
+  .sidebar .brand img { width: 46px; height: 46px; }
+  .sidebar a[data-nav] { display: flex; }
+  .fin-subnav { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 16px; padding: 0 0 4px; scrollbar-width: none; }
+  .fin-subnav::-webkit-scrollbar { display: none; }
+  .fin-subnav .chip { white-space: nowrap; text-decoration: none; flex: none; }
+}
+/* Financeiro no PC/tablet: a mesma faixa do Cofre do contramestre */
+@media (min-width: 701px) {
+  [data-theme="zarpa"] .page-head.fin-band { position: relative; overflow: hidden; z-index: 0; padding: 22px 28px 28px; border-radius: 28px; margin-bottom: 18px;
+    background: radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--sc-gold) 22%, transparent), transparent 60%), linear-gradient(135deg, var(--side-bg), color-mix(in srgb, var(--side-bg) 82%, var(--sc-w2))); }
+  [data-theme="zarpa"] .page-head.fin-band > * { position: relative; z-index: 1; }
+  [data-theme="zarpa"] .page-head.fin-band h1 { color: #fff; }
+  [data-theme="zarpa"] .page-head.fin-band .head-date, [data-theme="zarpa"] .page-head.fin-band .lede, [data-theme="zarpa"] .page-head.fin-band p { color: rgba(255, 255, 255, .88) !important; }
+  [data-theme="zarpa"] .page-head.fin-band .cycle-nav b, [data-theme="zarpa"] .page-head.fin-band .cycle-nav span { color: #fff; }
+  [data-theme="zarpa"] .page-head.fin-band .cycle-nav .pill { background: rgba(255, 255, 255, .16); color: #fff; }
+  [data-theme="zarpa"] .page-head.fin-band .link { color: #f6c99d; }
+  [data-theme="zarpa"] .page-head.fin-band .icon-btn { background: rgba(255, 255, 255, .14) !important; color: #fff; box-shadow: none; }
+  [data-theme="zarpa"] .page-head.fin-band .btn.primary { background: #fff; color: var(--side-bg); }
+  [data-theme="zarpa"] .page-head.fin-band .fin-art { display: block; position: absolute; z-index: 0; right: 16px; bottom: -2px; width: 180px; height: auto; }
+  [data-theme="zarpa"] .page-head.fin-band:is(.fin-head, .row-head) .fin-art { right: 120px; }
+  [data-theme="zarpa"] .page-head.fin-band:is(.fin-head, .row-head) .fin-art { display: none; }
+  .journey { max-width: 640px; }
+  .journey-art { height: auto; }
+}
+@media (min-width: 701px) and (max-width: 960px) { .new-btn kbd { display: none !important; } .new-btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .head-scene .birds { display: none; } }
+.btn.primary:hover { filter: brightness(.9); }
+
+/* ============================================================
+   v60 — diário de bordo: papel, letra à mão, garrafas e emblemas
+============================================================ */
+@font-face { font-family: 'Caveat'; font-weight: 600; font-style: normal; font-display: swap; src: url('caveat-600.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-weight: 700; font-style: normal; font-display: swap; src: url('caveat-700.woff2') format('woff2'); }
+:root { --f-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
+.hand { font-family: var(--f-hand); font-weight: 600; letter-spacing: .005em; }
+.hand-svg { font: 700 13px var(--f-hand); fill: #3b2a1a; }
+
+/* folha de papel (detalhes da viagem, dia da agenda, nota, diário completo) */
+.sheet.paper-sheet { color-scheme: light;
+  --surface: #fbf3e2; --surface-2: #f3e6c8; --surface-3: #e8d6b0; --bg: #f6ead0;
+  --text: #3b2a1a; --muted: #654c33; --faint: #6e5640; --line: rgba(74, 53, 35, .14); --line-2: rgba(74, 53, 35, .24);
+  --accent: #7a3b22; --accent-2: #7a3b22; --on-accent: #ffffff; --ink: #3b2a1a; --on-ink: #fbf3e2;
+  background: radial-gradient(120% 90% at 50% 0%, #fbf3e2 0%, #f5e8cb 60%, #ead6ad 100%); color: var(--text);
+  box-shadow: 0 -2px 0 rgba(122, 59, 34, .06), 0 24px 60px rgba(40, 20, 0, .35); }
+.sheet.paper-sheet .sheet-head h2 { font-family: var(--f-hand); font-size: 30px; font-weight: 700; color: #3b2a1a; letter-spacing: 0; }
+.sheet.paper-sheet .sheet-head .eyebrow { color: #7a3b22; }
+.sheet.paper-sheet .sheet-head { background: transparent; border-bottom: 1px dashed rgba(74, 53, 35, .25); }
+.sheet.paper-sheet .icon-btn { background: rgba(255, 255, 255, .6); color: #3b2a1a; }
+.logbook { display: grid; gap: 14px; }
+.lg-date { margin: 0; font-size: 20px; color: #7a3b22; }
+.lg-entry { margin: 0; font-size: 23px; line-height: 1.3; color: #3b2a1a; }
+.lg-entry b { font-weight: 700; color: #7a3b22; }
+.lg-map { border-radius: 16px; overflow: hidden; line-height: 0; box-shadow: 0 0 0 6px #fffaf0, 0 0 0 7px rgba(74, 53, 35, .2), 0 10px 24px rgba(40, 20, 0, .15); transform: rotate(-.6deg); margin: 6px 4px; }
+.lg-map .voy-map { width: 100%; height: auto; display: block; }
+.lg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lg-stats > div { display: grid; gap: 0; text-align: center; padding: 8px 4px; border-radius: 14px; background: rgba(255, 255, 255, .5); border: 1px dashed rgba(74, 53, 35, .22); }
+.lg-stats b { font-size: 26px; line-height: 1.1; color: #3b2a1a; }
+.lg-stats span { font-size: 12px; color: #654c33; }
+.lg-h { margin: 6px 0 0; font-size: 26px; color: #7a3b22; font-weight: 700; }
+.lg-route { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.lg-route li { display: flex; align-items: baseline; gap: 10px; font-family: var(--f-hand); font-size: 21px; color: #3b2a1a; padding: 2px 0; border-bottom: 1px solid rgba(74, 53, 35, .1); }
+.lg-route .pr-mk { width: 20px; color: #7a3b22; font-weight: 700; }
+.lg-route .pr-n { flex: 1; }
+.lg-route .pr-p { font-family: var(--f-body); font-size: 12.5px; color: #654c33; }
+.lg-route li.on .pr-n { text-decoration: line-through; text-decoration-color: rgba(122, 59, 34, .5); }
+.lg-route li.next { color: #7a3b22; }
+.lg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.lg-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; border: 1px solid rgba(74, 53, 35, .25); background: rgba(255, 255, 255, .55); color: #3b2a1a; font: 700 13.5px var(--f-body); text-decoration: none; cursor: pointer; }
+.lg-link:hover { background: #fff; }
+.paper-list { background: rgba(255, 255, 255, .45); border-radius: 14px; }
+.diary-tl p.hand { font-size: 20px; line-height: 1.3; margin: 0; }
+@media (max-width: 700px) { .lg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lg-entry { font-size: 21px; } .lg-map .map-lbl, .lg-map .map-pct { display: none; } }
+
+/* bloco de notas */
+.notepad { position: relative; padding: 18px 18px 22px 54px; border-radius: 6px 6px 16px 16px; background-color: #fffdf6;
+  background-image: linear-gradient(90deg, transparent 40px, rgba(214, 90, 90, .45) 40px, rgba(214, 90, 90, .45) 42px, transparent 42px), repeating-linear-gradient(180deg, transparent 0 31px, rgba(80, 130, 170, .28) 31px 32px);
+  background-position: 0 0, 0 12px; box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 12px 28px rgba(40, 20, 0, .14); min-height: 220px; }
+.notepad::before { content: ""; position: absolute; top: -8px; left: 22px; right: 22px; height: 16px; background: radial-gradient(circle at 8px 8px, #cbb89a 3.5px, transparent 4px) 0 0 / 26px 16px repeat-x; }
+.np-date { font-size: 18px; color: #a0522d; line-height: 32px; }
+.np-text { font-size: 24px; line-height: 32px; color: #22324a; }
+.np-text p { margin: 0 0 32px; } .np-text p:last-child { margin: 0; }
+.np-draw { display: block; max-width: 100%; margin: 10px 0; border-radius: 8px; }
+.np-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+/* Estaleiro: navio na garrafa */
+.ship-sc { display: block; background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--sc-strip1) 60%, var(--surface)), color-mix(in srgb, var(--sc-cabin) 50%, var(--surface))); padding: 10px 8px 0; line-height: 0; }
+.bottle-art { display: block; width: 100%; height: auto; }
+
+/* Pastas: emblema náutico de cada uma */
+.item-art { display: block; margin: -4px -4px 6px; height: 74px; border-radius: 14px; overflow: hidden; line-height: 0;
+  background: radial-gradient(100% 120% at 50% 0%, color-mix(in srgb, var(--c) 10%, var(--surface)), color-mix(in srgb, var(--c) 18%, var(--surface-2))); }
+.item-art .emblem { width: 100%; height: 100%; }
+.item-card .item-top .item-emoji { font-size: 16px; }
+.lg-map .voy-strip { display: none; }
+@media (max-width: 700px) { .lg-map .voy-map { display: none; } .lg-map .voy-strip { display: block; width: 100%; height: auto; } }
+.lg-entry { font-size: 25px; } .lg-route li { font-size: 23px; } .lg-date { font-size: 21px; }
+@media (max-width: 700px) { .lg-entry { font-size: 23px; } }

@@ -189,7 +189,28 @@
     };
     render();
   }
-  P.openNote = id => { const n = S.get('notes', id); if (!n) return; P.sheet({ title: 'Nota', kicker: P.itemName(n.itemId) || 'nota solta', mount: api => noteForm(api.body, n, api, true) }); };
+  // abrir nota: primeiro como página do bloco de notas; "Editar" troca para o formulário
+  P.editNote = id => { const n = S.get('notes', id); if (!n) return; P.sheet({ title: 'Editar nota', kicker: P.itemName(n.itemId) || 'nota solta', mount: api => noteForm(api.body, n, api, true) }); };
+  P.openNote = id => {
+    const n0 = S.get('notes', id); if (!n0) return;
+    P.sheet({ title: 'Nota', kicker: P.itemName(n0.itemId) || (n0.area ? P.AREAS[n0.area]?.label : 'nota solta'), cls: 'paper-sheet note-sheet', live: true,
+      render: () => {
+        const n = S.get('notes', id) || n0;
+        const d = P.parse(P.iso(n.createdAt));
+        const paras = esc(n.text || '').split(/\n{2,}/).map(b => `<p>${b.replace(/\n/g, '<br>')}</p>`).join('');
+        return `<article class="notepad">
+          <div class="np-date hand">${d.getDate()} de ${P.MONTHS[d.getMonth()]} de ${d.getFullYear()}</div>
+          ${n.text ? `<div class="np-text hand">${paras}</div>` : ''}
+          ${n.drawing ? `<img class="np-draw" src="${n.drawing}" alt="Desenho da nota">` : ''}
+          ${(n.tags || []).length ? `<div class="np-tags">${n.tags.map(t => `<span class="tagpill">#${esc(t)}</span>`).join('')}</div>` : ''}
+        </article>
+        <div class="form-actions split">
+          <button class="btn ghost" type="button" data-act="toggleFav" data-id="${n.id}" aria-pressed="${!!n.fav}">${n.fav ? '★ Favorita' : '☆ Favoritar'}</button><span class="grow"></span>
+          <button class="btn primary" type="button" data-edit>✎ Editar</button></div>`;
+      },
+      mount: api => { const b = api.body.querySelector('[data-edit]'); if (b) b.onclick = () => { api.close(); setTimeout(() => P.editNote(id), 230); }; }
+    });
+  };
 
   /* ---------- evento ---------- */
   function eventForm(body, ev, api, existing = false) {

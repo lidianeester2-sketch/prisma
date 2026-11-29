@@ -191,7 +191,7 @@
       S.patch('habits', el.dataset.id, h => { h.checks = { ...(h.checks || {}) }; if (h.checks[today]) delete h.checks[today]; else h.checks[today] = true; return h; });
     },
     toggleFav: el => { const n = S.get('notes', el.dataset.id); if (n) S.patch('notes', n.id, { fav: !n.fav }); },
-    agendaSel: el => { P.ui.agendaSel = el.dataset.d; P.ui.agendaMonth = el.dataset.d.slice(0, 7); P.saveUI(); P.render(); },
+    agendaSel: el => { P.ui.agendaSel = el.dataset.d; P.ui.agendaMonth = el.dataset.d.slice(0, 7); P.saveUI(); P.render(); if (el.classList.contains('cal-cell')) P.daySheet?.(el.dataset.d, el.dataset.area || null); },
     agendaMonth: el => {
       const cur = P.ui.agendaMonth || (P.ui.agendaSel || P.today()).slice(0, 7);
       const [y, m] = cur.split('-').map(Number); const d = new Date(y, m - 1 + Number(el.dataset.delta), 1);

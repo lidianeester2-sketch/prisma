@@ -144,13 +144,7 @@
         <div class="voy-strip-wrap">${P.art.strip(voy, p, wx, P_.look(voy))}</div>
       </div>
       ${ended || landed ? top : ''}
-      <button class="voy-details" type="button" data-act="voyToggle" aria-expanded="${open}" aria-controls="voy-more"><span class="vd-ic" aria-hidden="true">${COMPASS}</span><span class="vd-t">${open ? 'Esconder detalhes' : 'Ver detalhes da viagem'}</span><span class="vd-chev" aria-hidden="true">${P.IC?.chev || '›'}</span></button>
-      <div class="voy-more" id="voy-more" ${open ? '' : 'hidden'}>
-        ${ended || landed ? '' : top}
-        <div class="voy-map-wrap">${P_.mapSVG(voy, p, wx)}</div>
-        ${routeList}
-        <p class="voy-links calm small">${p.done} de ${p.total} cargas entregues · <button class="link" type="button" data-act="voyPlan">ajustar a viagem</button> · <button class="link" type="button" data-act="voyShip">enfeitar o navio</button> · <button class="link" type="button" data-act="voyHow">como o navio anda</button> · <button class="link" type="button" data-act="voyDiary">diário desta viagem</button> · <a class="link" href="#estaleiro">Estaleiro</a></p>
-      </div>
+      <button class="voy-details" type="button" data-act="voyDetails" aria-haspopup="dialog"><span class="vd-ic" aria-hidden="true">${COMPASS}</span><span class="vd-t">Ver detalhes da viagem</span><span class="vd-chev" aria-hidden="true">${P.IC?.chev || '›'}</span></button>
     </section>`;
     const wxIco = ['☀️', '🌬️', '⛈️'][wx.level];
     const side = `<section class="card voy-wx lv${wx.level}"><div class="wx-ico" aria-hidden="true">${wxIco}</div><div><h2>Clima: ${wx.label.toLowerCase()}</h2>
@@ -262,6 +256,48 @@
     setTimeout(P_.tick, 1200);
   };
 
+
+  /* ---------------- detalhes da viagem: uma página do diário de bordo ---------------- */
+  P_.details = () => {
+    const voy = P_.active(); if (!voy) return;
+    P.sheet({ title: 'Diário de bordo', kicker: `viagem ${voy.n} · rumo à ${esc(voy.dest)}`, wide: true, cls: 'paper-sheet', live: true,
+      render: () => {
+        const v = P_.active() || voy, r = compute(v), p = r.p, wx = P_.weather(), today = P.today();
+        const ended = today > v.end, landed = p.shipPct >= 100;
+        const daysLeft = Math.max(0, V.dayDiff(today, v.end) + 1);
+        const nextName = p.nextPort == null ? null : p.nextPort === 100 ? v.dest : v.ports[V.PORTS.indexOf(p.nextPort)];
+        const capt = P_.capt();
+        const note = ended ? `A viagem chegou ao fim em ${dBR(v.end)}. O navio parou em ${pctTxt(p.shipPct)}.`
+          : landed ? `Chegamos à ${v.dest}! Dá pra seguir até ${dBR(v.end)} ou atracar já.`
+          : `Faltam ${p.need} carga${p.need > 1 ? 's' : ''} até ${nextName}. Lá o barco ganha ${PARTS[(v.stage || 0) + 1] || 'o acabamento'}.`;
+        const route = V.PORTS.map((pc, i) => { const on = (v.reached || []).includes(pc), nm = pc === 100 ? v.dest : v.ports[i], nx = pc === p.nextPort;
+          return `<li class="${on ? 'on' : ''} ${nx ? 'next' : ''}"><span class="pr-mk" aria-hidden="true">${on ? '✓' : nx ? '➜' : '○'}</span><span class="pr-n">${esc(nm)}</span><span class="pr-p">${pc}%${on ? ' · alcançado' : nx ? ' · próximo' : ''}</span></li>`; }).join('');
+        return `<div class="logbook">
+          <p class="hand lg-date">${P.DOW_LONG[new Date().getDay()]}, ${new Date().getDate()} de ${P.MONTHS[new Date().getMonth()]}</p>
+          <p class="hand lg-entry">Querido diário, ${capt.endsWith('ão') ? 'o' : 'a'} ${capt} segue rumo à <b>${esc(v.dest)}</b>. ${esc(note)}</p>
+          <div class="lg-map">${P_.mapSVG(v, p, wx)}${P.art.strip(v, p, wx, P_.look(v))}</div>
+          <div class="lg-stats">
+            <div><b class="hand">${pctTxt(p.shipPct)}</b><span>do caminho</span></div>
+            <div><b class="hand">${p.done}/${p.total}</b><span>cargas</span></div>
+            <div><b class="hand">${ended ? 'fim' : daysLeft + (daysLeft === 1 ? ' dia' : ' dias')}</b><span>até ${dBR(v.end)}</span></div>
+            <div><b class="hand">${['☀️', '🌬️', '⛈️'][wx.level]}</b><span>${esc(wx.label.toLowerCase())}</span></div>
+          </div>
+          <h3 class="hand lg-h">Rota</h3>
+          <ol class="lg-route">${route}</ol>
+          ${ended || landed ? `<div class="form-actions" style="justify-content:flex-start">${ended ? '<button class="btn primary small" type="button" data-act="voyEnd">Encerrar e zarpar de novo</button><button class="btn ghost small" type="button" data-act="voyExtend" data-d="3">+3 dias</button><button class="btn ghost small" type="button" data-act="voyExtend" data-d="7">+7 dias</button>' : '<button class="btn primary small" type="button" data-act="voyEnd">Atracar e zarpar de novo</button>'}</div>` : ''}
+          <div class="lg-links">
+            <button type="button" class="lg-link" data-act="voyDiary"><span aria-hidden="true">📖</span>Diário completo</button>
+            <button type="button" class="lg-link" data-act="voyShip"><span aria-hidden="true">🎨</span>Enfeitar o navio</button>
+            <button type="button" class="lg-link" data-act="voyPlan"><span aria-hidden="true">🧭</span>Ajustar a viagem</button>
+            <button type="button" class="lg-link" data-act="voyHow"><span aria-hidden="true">❓</span>Como o navio anda</button>
+            <a class="lg-link" href="#estaleiro"><span aria-hidden="true">⚓</span>Estaleiro</a>
+          </div>
+        </div>`;
+      },
+      mount: api => { P.$$('a.lg-link', api.body).forEach(a => a.addEventListener('click', () => api.close())); }
+    });
+  };
+
   /* ---------------- enfeitar o navio (cores grátis, enfeites especiais Premium) ---------------- */
   P_.shipSheet = (voyId) => {
     const target = voyId ? S.get('viagem', voyId) : P_.active();
@@ -302,11 +338,8 @@
     voyShip: el => P_.shipSheet(el?.dataset?.voy),
     voyPlan: () => P_.plan(),
     voyHow: () => P_.how(),
-    voyToggle: el => {
-      const fromMini = el?.classList?.contains('mini');
-      P.ls.set('prisma2:voyOpen', fromMini ? true : !P.ls.get('prisma2:voyOpen', false)); P.render();
-      if (fromMini) setTimeout(() => document.querySelector('.voy-card')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 60);
-    },
+    voyToggle: () => P_.details(),
+    voyDetails: () => P_.details(),
     voyEnd: async () => { const v = P_.active(); if (!v) return; if (await P.ask(`Encerrar a viagem rumo à ${v.dest}? O navio vai para o Estaleiro do jeito que está e começamos outra.`, 'Encerrar viagem', false)) P_.end(); },
     voyExtend: el => P_.extend(+el.dataset.d),
     voyAnchorOk: () => { P.ls.del('prisma2:anchored'); P.render(); },
