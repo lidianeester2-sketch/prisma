@@ -257,7 +257,7 @@
     const lede = urgent ? `${urgent} coisa${urgent > 1 ? 's' : ''} pede${urgent > 1 ? 'm' : ''} sua atenção hoje. Comece pela primeira.` : pri.length ? 'Nada vence hoje. Dá para adiantar o que vem aí.' : 'Nada urgente nos próximos 3 dias. Que paz.';
     const worlds = P.worldsOn();
     const cab = P.voy?.cabin();   // modo viagem: mapa, barco e clima
-    const side = [nowCard(), S.all('habits').length ? P.habitsBlock() : '', cab?.side || ''].filter(Boolean).join('');
+    const side = [P.exp?.painelCard?.() || '', nowCard(), S.all('habits').length ? P.habitsBlock() : '', cab?.side || ''].filter(Boolean).join('');
     const dateTxt = `${P.DOW_LONG[now.getDay()]}, ${now.getDate()} de ${P.MONTHS[now.getMonth()]}`;
     return `
     <header class="page-head hello ${cab ? 'voy-head' : ''}">

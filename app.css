@@ -3214,3 +3214,17 @@ button.ev:hover span:last-child { text-decoration: underline; }
 .xai-go { min-height: 50px; padding-inline: 26px; }
 .xm-ia { font-size: 11.5px; color: var(--muted); }
 @media (max-width: 700px) { .xai-it { grid-template-columns: 26px minmax(0, 1fr); } .xai-tools { grid-column: 1 / -1; display: flex; justify-content: flex-end; } }
+/* v67 — materiais e desafios preparados por parada */
+.xdet { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); font-size: 14px; color: var(--text); }
+.xdet.err { background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.xdet-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: xdet-p 1s ease-in-out infinite; }
+@keyframes xdet-p { 50% { opacity: .25; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .xdet-dot { animation: none; } }
+.xdet-more { justify-self: start; font-size: 14px; }
+.exp-pcard { display: grid; gap: 8px; }
+.exp-pcard .ch-ic svg { width: 18px; height: 18px; }
+.exp-prow { display: grid; gap: 4px; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer; }
+.exp-prow:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.exp-prow-t { font: 700 15.5px/1.3 var(--f-display); }
+.exp-prow-bar { display: block; height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin-top: 2px; } .exp-prow-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.exp-prow-m { font-size: 12.5px; color: var(--muted); }

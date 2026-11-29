@@ -192,15 +192,15 @@
         } else if (t === 'materiais') {
           const used = CATS.filter(([k]) => ms.some(m => m.cat === k));
           const list = ui.filtro === 'todos' ? ms : ms.filter(m => m.cat === ui.filtro);
-          body = `<div class="xs-mats">
+          body = `<div class="xs-mats">${X.detBox ? X.detBox(p, 'materiais') : ''}
             ${used.length > 1 ? `<div class="chips compact" role="group" aria-label="Filtrar por categoria"><button type="button" class="chip ${ui.filtro === 'todos' ? 'on' : ''}" aria-pressed="${ui.filtro === 'todos'}" data-filt="todos">Todos</button>${used.map(([k, l]) => `<button type="button" class="chip ${ui.filtro === k ? 'on' : ''}" aria-pressed="${ui.filtro === k}" data-filt="${k}">${l}</button>`).join('')}</div>` : ''}
             ${list.length ? `<ul class="xm-list">${list.map(m => `<li class="xm ${m.visto ? 'seen' : ''}">
               <button type="button" class="xm-check" data-seen="${m.id}" aria-pressed="${!!m.visto}" aria-label="${m.visto ? 'Marcar como não visto' : 'Marcar como visto'}: ${esc(m.titulo)}">${m.visto ? '✓' : ''}</button>
               <div class="xm-main"><span class="xm-cat">${CAT[m.cat]?.i || '📎'} ${CAT[m.cat]?.l || 'Outros materiais'}</span><b class="xm-t">${esc(m.titulo)}</b>${m.autor ? `<span class="xm-a">${esc(m.autor)}</span>` : ''}${m.descricao ? `<p class="xm-d">${esc(m.descricao)}</p>` : ''}
-                <span class="xm-acts">${m.link ? `<a class="xm-link" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Abrir · ${esc(host(m.link))} ↗</a>` : m.busca ? `<a class="xm-link" href="${esc(E.buscaUrl(m))}" target="_blank" rel="noopener noreferrer">Procurar ↗</a><span class="xm-ia">sugestão da IA · confira antes de usar</span>` : ''}<button class="link" type="button" data-medit="${m.id}">Editar</button></span></div></li>`).join('')}</ul>` : `<p class="calm">${ms.length ? 'Nada nessa categoria.' : 'Nenhum material ainda. Adicione livros, vídeos, artigos ou o que for útil nesta parada.'}</p>`}
+                <span class="xm-acts">${m.link ? `<a class="xm-link" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Abrir · ${esc(host(m.link))} ↗</a>` : m.busca ? `<a class="xm-link" href="${esc(E.buscaUrl(m))}" target="_blank" rel="noopener noreferrer">Procurar ↗</a><span class="xm-ia">${m.confianca === 'alta' ? 'indicação da IA · confira antes de usar' : 'sugestão do que procurar'}</span>` : ''}<button class="link" type="button" data-medit="${m.id}">Editar</button></span></div></li>`).join('')}</ul>` : `<p class="calm">${ms.length ? 'Nada nessa categoria.' : 'Nenhum material ainda. Adicione livros, vídeos, artigos ou o que for útil nesta parada.'}</p>`}
             ${ui.addMat || ui.editMat ? matForm(ms.find(m => m.id === ui.editMat)) : '<button class="btn ghost" type="button" data-addmat>+ Adicionar material</button>'}</div>`;
         } else {
-          body = `<div class="xs-des">
+          body = `<div class="xs-des">${X.detBox ? X.detBox(p, 'desafios') : ''}
             ${ds.length ? ds.map((d, i) => `<article class="xd ${d.feito ? 'done' : ''}"><div class="xd-h"><span class="xd-tipo">${esc(d.tipo || 'Desafio')}</span>${d.feito ? '<span class="xd-ok">✓ concluído</span>' : ''}</div>
               <p class="xd-q">${esc(d.enunciado)}</p>
               <label class="field"><span class="field-label">Sua resposta</span><textarea rows="4" maxlength="4000" data-resp="${d.id}" placeholder="Anote o que fez, o que encontrou, o que concluiu">${esc(d.resposta || '')}</textarea></label>
@@ -230,6 +230,7 @@
         const df = B.querySelector('[data-desf]');
         if (df) df.onsubmit = ev => { ev.preventDefault(); const en = df.enun.value.trim(); if (!en) return; ui.addDes = false; save({ desafios: (p0().desafios || []).concat([{ id: 'd' + uid(), tipo: df.tipo.value, enunciado: en, resposta: '', feito: false }]) }); P.toast('Desafio adicionado.'); };
         if (B._xs) return; B._xs = true;
+        X.aiAuto?.(id);   // parada traçada pela IA e ainda sem materiais/desafios: a IA prepara agora
         B.addEventListener('click', async ev => {
           const b = ev.target.closest('button'); if (!b) return;
           const p = p0(); if (!p) return;
@@ -282,6 +283,16 @@
       <label class="field"><span class="field-label">Link <small class="faint">(opcional)</small></span><input name="link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="500" value="${esc(m?.link || '')}" placeholder="https://"></label>
       <div class="form-actions split">${m ? '<button class="btn ghost danger-t" type="button" data-mdel>Remover</button>' : ''}<span class="grow"></span><button class="btn ghost" type="button" data-cancel>Cancelar</button><button class="btn primary" type="submit">Salvar material</button></div></form>`;
   }
+
+  /* ---------------- cartão no Painel geral ---------------- */
+  X.painelCard = () => {
+    const list = X.ativas().filter(e => e.status !== 'pausada').sort((a, b) => (a.status === 'navegando' ? 0 : 1) - (b.status === 'navegando' ? 0 : 1)).slice(0, 2);
+    if (!list.length) return '';
+    return `<section class="card exp-pcard"><div class="card-head"><span class="ch-ic" aria-hidden="true">${P.IC?.compass || '🧭'}</span><h2>${list.length > 1 ? 'Expedições' : 'Expedição'}</h2><a class="link" href="#expedicoes">Ver todas</a></div>
+      ${list.map(e => { const pr = E.progress(X.ordered(e.id)); return `<button type="button" class="exp-prow" data-act="expOpen" data-id="${e.id}">
+        <span class="exp-terr">${esc(e.territorio)}</span><b class="exp-prow-t">${esc(e.destino)}</b>
+        ${e.status === 'rota' ? '<span class="exp-prow-m">Rota a traçar</span>' : `<span class="exp-prow-bar" role="img" aria-label="${pr.pct}% da rota"><i style="width:${pr.pct}%"></i></span><span class="exp-prow-m">${pr.pct}% · ${pr.atual ? 'próxima parada: ' + esc(pr.atual.nome) : 'todas as paradas feitas'}</span>`}</button>`; }).join('')}</section>`;
+  };
 
   Object.assign(P.actions, {
     expOpen: el => X.go(el.dataset.id),

@@ -171,6 +171,14 @@
     if (paradas.length < 3) return { ok: false, erro: 'A rota veio curta demais. Tente pedir de novo.' };
     return { ok: true, paradas, resumo: cut(o.resumo, 300) };
   }
+  function validaDetalhe(raw) {
+    const o = parseJSON(raw); if (!o) return { ok: false, erro: 'A resposta da IA veio incompleta.' };
+    if (o.recusa) return { ok: false, erro: cut(o.recusa, 300) };
+    const materiais = (Array.isArray(o.materiais) ? o.materiais : []).map(m => ({ cat: catOf(m?.categoria || m?.cat), titulo: cut(m?.titulo, 140), autor: cut(m?.autor, 100), descricao: cut(m?.descricao, 300), busca: cut(m?.busca || [m?.titulo, m?.autor].filter(Boolean).join(' '), 120), confianca: m?.confianca === 'alta' ? 'alta' : 'baixa' })).filter(m => m.titulo).slice(0, 6);
+    const desafios = (Array.isArray(o.desafios) ? o.desafios : []).map(d => ({ tipo: tipoOf(d?.tipo), enunciado: cut(d?.enunciado, 600) })).filter(d => d.enunciado).slice(0, 3);
+    if (!materiais.length && !desafios.length) return { ok: false, erro: 'A IA não trouxe materiais desta vez.' };
+    return { ok: true, materiais, desafios };
+  }
   function validaOpcoes(raw) {
     const o = parseJSON(raw); if (!o) return null;
     const arr = (v, n, k) => (Array.isArray(v) ? v : []).map(x => cut(x, n)).filter(Boolean).slice(0, k);
@@ -180,7 +188,7 @@
   // links de busca para um material sugerido (nada de link inventado: só a busca)
   const buscaUrl = m => { const q = encodeURIComponent(m.busca || m.titulo || ''); return ['videos', 'podcasts', 'documentarios'].includes(m.cat) && m.cat !== 'podcasts' ? `https://www.youtube.com/results?search_query=${q}` : m.cat === 'livros' ? `https://www.google.com/search?tbm=bks&q=${q}` : m.cat === 'pesquisas' ? `https://scholar.google.com/scholar?q=${q}` : `https://www.google.com/search?q=${q}`; };
 
-  const api = { CATS, TIPOS, parseJSON, validaRota, validaOpcoes, buscaUrl, TERRITORIOS, PARTIDAS, STEPS, STATUS, norm, match, ctx, perWeek, fmtMin, dispTxt, stepOk, progress, ativa };
+  const api = { CATS, TIPOS, parseJSON, validaRota, validaOpcoes, validaDetalhe, buscaUrl, TERRITORIOS, PARTIDAS, STEPS, STATUS, norm, match, ctx, perWeek, fmtMin, dispTxt, stepOk, progress, ativa };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) { root.P = root.P || {}; root.P.expCore = api; }
 })(typeof window !== 'undefined' ? window : null);
