@@ -20,13 +20,15 @@
   P_.capt = () => (isA() ? 'capitã' : 'capitão');
   // apelidos das alas (subtítulo pequeno, o nome claro continua)
   P_.sub = key => (!P_.on() ? '' : ({ painel: `cabine ${isA() ? 'da capitã' : 'do capitão'}`, estudos: 'biblioteca de bordo', fin: 'cofre do contramestre', projetos: 'sala de mapas', leitura: `biblioteca ${isA() ? 'da capitã' : 'do capitão'}`, pessoal: 'convés' })[key] || '');
-  const ALA = { estudos: 'Estudos', projetos: 'Projetos', fin: 'Financeiro', leitura: 'Leitura', pessoal: 'Vida pessoal', geral: 'Soltas' };
+  const ALA = { estudos: 'Estudos', projetos: 'Projetos', fin: 'Financeiro', leitura: 'Leitura', pessoal: 'Vida pessoal', geral: 'Soltas', expedicoes: 'Expedições' };
 
   /* ---------------- dados para o motor ---------------- */
   const pagesIn = (start, end) => { let n = 0; const last = P.today() < end ? P.today() : end; for (let d = start; d <= last; d = P.addDays(d, 1)) n += P.pagesOn(d) || 0; return n; };
   const data = voy => ({
     tasks: S.all('tasks'), habits: S.all('habits'), txs: P.hasFin() && P.fin ? P.fin.txs() : [], fin: P.hasFin(),
-    pagesRead: voy ? pagesIn(voy.start, voy.end) : 0, aOf: t => P.worldOfArea(P.areaOf(t)) || 'geral'
+    pagesRead: voy ? pagesIn(voy.start, voy.end) : 0, aOf: t => P.worldOfArea(P.areaOf(t)) || 'geral',
+    challenges: S.all('exp_parada').filter(p => !p.deleted).flatMap(p => (p.desafios || []).filter(d => d.feito && d.feitoEm).map(d => ({ key: p.id + ':' + d.id, doneAt: d.feitoEm }))),
+    endTs: voy ? Date.parse(voy.end + 'T23:59:59') : 0
   });
   const compute = voy => { const list = V.units(data(voy), voy, P.today()); const r = V.tick(voy, list, now()); return { ...r, list }; };
 

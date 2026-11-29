@@ -3,9 +3,9 @@
 ============================================================ */
 (function () {
   const S = P.store;
-  const ROUTES = { painel: 'Painel geral', estaleiro: 'Estaleiro', expedicoes: 'Expedições', estudos: 'Estudos', projetos: 'Projetos', leitura: 'Leitura', pessoal: 'Vida pessoal', hoje: 'Hoje', agenda: 'Agenda completa', areas: 'Todas as pastas', notas: 'Todas as notas', ajustes: 'Ajustes', fin: 'Financeiro+', 'fin-orcamento': 'Orçamento', 'fin-lanc': 'Lançamentos', 'fin-mais': 'Configurações de finanças', 'fin-relatorio': 'Relatório', 'fin-espelho': 'Espelho do mês', 'fin-dividas': 'Minhas Dívidas', 'fin-assistente': 'Assistente', boasvindas: 'Bem-vindo', entrar: 'Entrar', privacidade: 'Privacidade', termos: 'Termos de uso', 'excluir-conta': 'Excluir conta' };
+  const ROUTES = { painel: 'Painel geral', estaleiro: 'Estaleiro', expedicoes: 'Expedições', expedicao: 'Expedição', estudos: 'Estudos', projetos: 'Projetos', leitura: 'Leitura', pessoal: 'Vida pessoal', hoje: 'Hoje', agenda: 'Agenda completa', areas: 'Todas as pastas', notas: 'Todas as notas', ajustes: 'Ajustes', fin: 'Financeiro+', 'fin-orcamento': 'Orçamento', 'fin-lanc': 'Lançamentos', 'fin-mais': 'Configurações de finanças', 'fin-relatorio': 'Relatório', 'fin-espelho': 'Espelho do mês', 'fin-dividas': 'Minhas Dívidas', 'fin-assistente': 'Assistente', boasvindas: 'Bem-vindo', entrar: 'Entrar', privacidade: 'Privacidade', termos: 'Termos de uso', 'excluir-conta': 'Excluir conta' };
   const LEGAL_ROUTES = ['privacidade', 'termos', 'excluir-conta'];   // abrem para qualquer pessoa, logada ou não
-  const PRISMA_ROUTES = ['painel', 'estaleiro', 'expedicoes', 'estudos', 'projetos', 'leitura', 'pessoal', 'hoje', 'agenda', 'areas', 'notas'];
+  const PRISMA_ROUTES = ['painel', 'estaleiro', 'expedicoes', 'expedicao', 'estudos', 'projetos', 'leitura', 'pessoal', 'hoje', 'agenda', 'areas', 'notas'];
   const WORLD_AREA = { estudos: 'faculdade', projetos: 'projetos', leitura: 'leituras', pessoal: 'pessoal' };
   let route = 'hoje', spaceNow = 'prisma';
   // Ajustes fica no espaço em que a pessoa estava (assim quem usa só o Financeiro+ também chega nele)
@@ -97,7 +97,7 @@
     P.saveUI();
     [...P.openSheets].filter(sh => !sh.keep).forEach(sh => sh.close());
     P.renderNav?.(to);
-    P.$$('[data-nav]').forEach(b => { const on = b.dataset.nav === to || (b.dataset.nav === 'fin' && to.startsWith('fin')); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    P.$$('[data-nav]').forEach(b => { const on = b.dataset.nav === to || (b.dataset.nav === 'fin' && to.startsWith('fin')) || (b.dataset.nav === 'expedicoes' && to === 'expedicao'); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     // título do celular + apelido da ala do navio (quando o modo viagem está ligado)
     { const key = to.startsWith('fin') ? 'fin' : to; const nick = P.voy?.sub?.(key) || '';
       const name = to.startsWith('fin') ? 'Financeiro' : ROUTES[to] && to !== 'painel' ? ROUTES[to] : 'Zarpa';
@@ -135,7 +135,9 @@
     const typing = act && P.$('#view').contains(act) && /^(INPUT|TEXTAREA|SELECT)$/.test(act.tagName) && !act.dataset.input && act.type !== 'checkbox';
     if (typing) { pendingRender = true; return; }
     P.render();
-    P.openSheets.forEach(s => s.refreshOnChange && s.refresh());
+    // janela aberta com alguém escrevendo nela: não redesenha por baixo do cursor
+    const ae = document.activeElement, typingIn = s => s.body.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae?.tagName || '') && ae.type !== 'checkbox';
+    P.openSheets.forEach(s => s.refreshOnChange && !typingIn(s) && s.refresh());
     P.renderSyncBadge();
   });
   document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !P.$('#view').contains(document.activeElement)) P.render(); }, 50));

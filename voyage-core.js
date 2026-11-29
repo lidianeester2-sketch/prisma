@@ -79,6 +79,8 @@
       const packs = Math.ceil(plan.pages / PAGE_PACK), done = Math.min(packs, Math.floor((data.pagesRead || 0) / PAGE_PACK));
       for (let k = 0; k < packs; k++) out.push({ key: `p:${k}`, ala: 'leitura', label: 'páginas', done: k < done, kind: 'paginas' });
     }
+    // Expedições: cada desafio concluído durante a viagem é uma carga (só os feitos contam)
+    (data.challenges || []).forEach(c => { if (c.doneAt && c.doneAt >= startTs && (!data.endTs || c.doneAt <= data.endTs)) out.push({ key: 'x:' + c.key, ala: 'expedicoes', label: 'desafio', done: true, kind: 'desafio' }); });
     // o que já estava feito quando o navio zarpou não conta (nem como carga, nem como entrega)
     const pre = new Set(voy.pre || []);
     return pre.size ? out.filter(u => !pre.has(u.key)) : out;

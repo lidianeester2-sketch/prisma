@@ -141,7 +141,46 @@
   const STATUS = { rota: 'Rota a traçar', navegando: 'Navegando', pausada: 'Pausada', concluida: 'Destino alcançado' };
   const ativa = e => e && !e.deleted && e.status !== 'concluida';
 
-  const api = { TERRITORIOS, PARTIDAS, STEPS, STATUS, norm, match, ctx, perWeek, fmtMin, dispTxt, stepOk, progress, ativa };
+
+  /* ---------------- resposta da IA: validar antes de mostrar ----------------
+     Nada da IA vira dado sem passar por aqui: corta tamanhos, tira links,
+     encaixa categorias e tipos conhecidos e descarta o que vier quebrado. */
+  const CATS = ['livros', 'cursos', 'artigos', 'videos', 'podcasts', 'pesquisas', 'documentarios', 'outros'];
+  const TIPOS = ['Analisar uma empresa', 'Resolver um problema', 'Pesquisar um mercado', 'Comparar estratégias', 'Desenvolver um projeto', 'Responder perguntas', 'Realizar um estudo de caso', 'Outra atividade'];
+  const noUrl = v => String(v ?? '').replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim();
+  const cut = (v, n) => { v = noUrl(v); return v.length > n ? v.slice(0, n - 1).trimEnd() + '…' : v; };
+  const catOf = c => { const n = norm(c).replace(/ /g, ''); return CATS.find(k => n.startsWith(k.slice(0, 5))) || (/doc/.test(n) ? 'documentarios' : /podc/.test(n) ? 'podcasts' : /vid|you/.test(n) ? 'videos' : /livr|book/.test(n) ? 'livros' : /curs/.test(n) ? 'cursos' : /artig|post|blog/.test(n) ? 'artigos' : /pesq|estud|paper/.test(n) ? 'pesquisas' : 'outros'); };
+  const tipoOf = t => TIPOS.find(x => norm(x) === norm(t)) || TIPOS.find(x => norm(t).includes(norm(x).split(' ')[0])) || 'Outra atividade';
+  function parseJSON(text) {
+    if (text && typeof text === 'object') return text;
+    const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+    try { return JSON.parse(t); } catch (e) { const m = t.match(/\{[\s\S]*\}/); if (m) { try { return JSON.parse(m[0]); } catch (e2) {} } return null; }
+  }
+  function validaRota(raw) {
+    const o = parseJSON(raw);
+    if (!o) return { ok: false, erro: 'A resposta da IA veio incompleta.' };
+    if (o.recusa) return { ok: false, recusa: true, erro: cut(o.recusa, 300) || 'A IA não pôde montar uma rota para esse tema.' };
+    const list = Array.isArray(o.paradas) ? o.paradas : [];
+    const paradas = list.map(p => ({
+      nome: cut(p?.nome, 80), objetivo: cut(p?.objetivo, 180), descricao: cut(p?.descricao, 600),
+      conteudos: (Array.isArray(p?.conteudos) ? p.conteudos : []).map(c => cut(c, 100)).filter(Boolean).slice(0, 6),
+      minutos: Math.max(0, Math.min(6000, Math.round(+p?.minutos || 0))),
+      materiais: (Array.isArray(p?.materiais) ? p.materiais : []).map(m => ({ cat: catOf(m?.categoria || m?.cat), titulo: cut(m?.titulo, 140), autor: cut(m?.autor, 100), descricao: cut(m?.descricao, 300), busca: cut(m?.busca || m?.titulo, 120) })).filter(m => m.titulo).slice(0, 4),
+      desafios: (Array.isArray(p?.desafios) ? p.desafios : []).map(d => ({ tipo: tipoOf(d?.tipo), enunciado: cut(d?.enunciado, 500) })).filter(d => d.enunciado).slice(0, 2)
+    })).filter(p => p.nome && (p.objetivo || p.descricao)).slice(0, 12);
+    if (paradas.length < 3) return { ok: false, erro: 'A rota veio curta demais. Tente pedir de novo.' };
+    return { ok: true, paradas, resumo: cut(o.resumo, 300) };
+  }
+  function validaOpcoes(raw) {
+    const o = parseJSON(raw); if (!o) return null;
+    const arr = (v, n, k) => (Array.isArray(v) ? v : []).map(x => cut(x, n)).filter(Boolean).slice(0, k);
+    const r = { destinos: arr(o.destinos, 90, 4), interesses: arr(o.interesses, 40, 8), niveis: arr(o.niveis, 70, 4) };
+    return r.destinos.length >= 2 && r.interesses.length >= 4 ? r : null;
+  }
+  // links de busca para um material sugerido (nada de link inventado: só a busca)
+  const buscaUrl = m => { const q = encodeURIComponent(m.busca || m.titulo || ''); return ['videos', 'podcasts', 'documentarios'].includes(m.cat) && m.cat !== 'podcasts' ? `https://www.youtube.com/results?search_query=${q}` : m.cat === 'livros' ? `https://www.google.com/search?tbm=bks&q=${q}` : m.cat === 'pesquisas' ? `https://scholar.google.com/scholar?q=${q}` : `https://www.google.com/search?q=${q}`; };
+
+  const api = { CATS, TIPOS, parseJSON, validaRota, validaOpcoes, buscaUrl, TERRITORIOS, PARTIDAS, STEPS, STATUS, norm, match, ctx, perWeek, fmtMin, dispTxt, stepOk, progress, ativa };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) { root.P = root.P || {}; root.P.expCore = api; }
 })(typeof window !== 'undefined' ? window : null);

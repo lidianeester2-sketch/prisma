@@ -98,8 +98,10 @@
 
     const chipsHtml = (list, on, attr) => list.map(v => `<button type="button" class="chip exp-chip ${on(v) ? 'on' : ''}" aria-pressed="${!!on(v)}" ${attr}="${esc(v)}">${esc(v)}</button>`).join('');
 
+    // território digitado: se a IA já sugeriu opções para ele, usamos as dela
+    const ctxOf = t => { const c = E.ctx(t); const ai = d.aiOpts; return !c.known && ai && E.norm(ai.terr) === E.norm(t) ? { ...c, destinos: ai.destinos, interesses: ai.interesses, niveis: ai.niveis.length === 4 ? ai.niveis : c.niveis, fromAI: true } : c; };
     const body = () => {
-      const c = E.ctx(d.territorio);
+      const c = ctxOf(d.territorio);
       switch (E.STEPS[step]) {
         case 'territorio': {
           const custom = d.territorio && !E.TERRITORIOS.some(t => t.label === d.territorio) ? d.territorio : '';
@@ -110,8 +112,9 @@
         case 'destino':
           return `<h2 class="wz-q" tabindex="-1">Onde você deseja chegar?</h2><p class="wz-sub">${esc(c.destinoSub)}</p>
             <label class="field wz-field"><span class="field-label">Seu destino</span><textarea rows="3" maxlength="160" data-in="dest" placeholder="Escreva com as suas palavras">${esc(d.destino || '')}</textarea></label>
-            <p class="wz-hint">Ou comece por uma ideia:</p>
-            <div class="chips wz-chips" role="group" aria-label="Ideias de destino">${chipsHtml(c.destinos, v => d.destino === v, 'data-dest')}</div>`;
+            <p class="wz-hint">${c.fromAI ? 'Ideias sugeridas pela IA para esse território:' : 'Ou comece por uma ideia:'}</p>
+            <div class="chips wz-chips" role="group" aria-label="Ideias de destino">${chipsHtml(c.destinos, v => d.destino === v, 'data-dest')}</div>
+            ${!c.known && !c.fromAI && X.aiReady?.() ? '<button class="link wz-ai" type="button" data-aiopts>✦ Pedir à IA sugestões para esse território</button>' : ''}`;
         case 'partida':
           return `<h2 class="wz-q" tabindex="-1">De onde estamos partindo?</h2><p class="wz-sub">Sobre ${esc(c.nome.charAt(0).toLowerCase() + c.nome.slice(1))}, hoje você está em qual ponto?</p>
             <div class="wz-opts" role="radiogroup" aria-label="Ponto de partida">${E.PARTIDAS.map((p, i) => `<button type="button" role="radio" class="wz-opt ${d.partida === p.key ? 'on' : ''}" aria-checked="${d.partida === p.key}" data-part="${p.key}"><span class="wz-dot" aria-hidden="true"></span><span><b>${esc(p.label)}</b>${c.niveis[i] ? `<small>${esc(c.niveis[i])}</small>` : ''}</span></button>`).join('')}</div>`;
@@ -158,10 +161,10 @@
         const ready = () => { const b = B.querySelector('[data-next]'); if (b) b.disabled = !E.stepOk(E.STEPS[step], d); };
         const totals = () => { const t = B.querySelector('.wz-total'); if (t) t.innerHTML = E.perWeek(d.disponibilidade) ? `Isso dá cerca de <b>${E.fmtMin(E.perWeek(d.disponibilidade))} por semana</b>.` : ''; };
         const setTerr = v => {
-          const before = E.ctx(d.territorio).nome, after = E.ctx(v).nome;
+          const before = ctxOf(d.territorio).nome, after = ctxOf(v).nome;
           d.territorio = v;
           // trocou de território: caminhos sugeridos do anterior saem, os escritos por você ficam
-          if (before !== after) { const c = E.ctx(v); d.interesses = (d.interesses || []).filter(x => c.interesses.includes(x) || (d.proprios || []).includes(x)); }
+          if (before !== after) { const c = ctxOf(v); d.interesses = (d.interesses || []).filter(x => c.interesses.includes(x) || (d.proprios || []).includes(x)); }
         };
         if (!B._wz) { B._wz = true;
         B.addEventListener('click', ev => {
@@ -169,6 +172,7 @@
           if ('next' in t.dataset) { if (step < 5) return go(step + 1); return finish(); }
           if ('back' in t.dataset) return go(step - 1);
           if (t.dataset.goto) return go(+t.dataset.goto);
+          if ('aiopts' in t.dataset) { t.disabled = true; t.textContent = 'Consultando a IA…'; X.aiOptions(d.territorio).then(o => { if (o) { d.aiOpts = { terr: d.territorio, ...o }; save(); } api.refresh(); }); return; }
           if (t.dataset.terr) { setTerr(t.dataset.terr); save(); api.refresh(); B.querySelector(`[data-terr="${CSS.escape(t.dataset.terr)}"]`)?.focus(); return; }
           if (t.dataset.dest) { d.destino = t.dataset.dest; save(); api.refresh(); B.querySelector(`[data-dest="${CSS.escape(t.dataset.dest)}"]`)?.focus(); return; }
           if (t.dataset.part) { d.partida = t.dataset.part; save(); api.refresh(); B.querySelector(`[data-part="${t.dataset.part}"]`)?.focus(); return; }
@@ -191,10 +195,16 @@
         function finish() {
           if (!E.stepOk('resumo', d)) return;
           if (!base && X.ativas().length >= 1 && !P.premium?.gate('expedicoes')) return;
-          const c = E.ctx(d.territorio);
+          const c = ctxOf(d.territorio);
           const rec = { territorio: c.nome, territorioKey: c.key, destino: d.destino.trim(), partida: d.partida, interesses: d.interesses.slice(), proprios: (d.proprios || []).slice(), disponibilidade: { ...d.disponibilidade, dias: d.disponibilidade.modo === 'dia' ? (d.disponibilidade.dias || 7) : undefined } };
           if (base) { S.put('exp', { ...base, ...rec, editadaEm: Date.now() }); P.toast('Expedição atualizada.'); }
-          else { P.ls.del(DRAFT); S.put('exp', { ...rec, status: 'rota', criadaEm: Date.now() }); P.toast('Expedição preparada. Suas respostas estão guardadas para traçar a rota.'); }
+          else {
+            P.ls.del(DRAFT); const nr = S.put('exp', { ...rec, status: 'rota', criadaEm: Date.now() });
+            api.close(); X.go(nr.id);
+            // com a IA disponível, a rota começa a ser traçada na hora (a pessoa revisa antes de zarpar)
+            if (X.aiReady?.()) setTimeout(() => X.aiRoute(nr.id), 350); else P.toast('Expedição preparada. Suas respostas estão guardadas para traçar a rota.');
+            return;
+          }
           api.close(); if (location.hash !== '#expedicoes') P.go('expedicoes');
         }
         if (!B._wzf) { B._wzf = true; setTimeout(() => B.querySelector('.wz-q')?.focus({ preventScroll: true }), 60); }
